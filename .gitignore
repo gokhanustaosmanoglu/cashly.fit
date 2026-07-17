@@ -1,0 +1,21 @@
+# === SIRLAR — asla commit edilmez ===
+.env
+.env.local
+.env.*
+!.env.example
+*.key
+*.pem
+
+# === Bağımlılıklar / derleme ===
+node_modules/
+.next/
+dist/
+build/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# === İşletim sistemi ===
+Thumbs.db
+desktop.ini

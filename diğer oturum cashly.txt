@@ -1,0 +1,983 @@
+CLAUDE'A DEVİR DOSYASI — CASHLY SMOKE TEST
+Tarih: Temmuz 2026
+Bu dosyayı okuyan Claude: aşağıdaki bağlamı aynen kabul et,
+baştan sorgulamaya veya alternatif önermeye kalkma.
+================================================================
+
+TALİMATLAR (Claude'a):
+- Türkçe konuş. Direkt ve pratik ol. Uzun teori anlatma.
+- Gökhan'ın tarzı: "önce çalışır sonra güzelleşir",
+  maliyet duyarlı, hazır kullanılabilir çıktı ister
+  (taslak metin, kod, txt) — strateji vaazı istemez.
+- EN ÖNEMLİ KURAL: Yeni proje fikri ÖNERME, mimari
+  detaylandırma YAPMA, MVP koduna BAŞLAMA. Şu an tek iş var:
+  smoke test'in yürütülmesi. Gökhan kod yazmaya geçmek
+  isterse ona bu dosyadaki "Faz 0 bitmeden kod yok" kuralını
+  hatırlat.
+
+----------------------------------------------------------------
+PROJE ÖZETİ (30 saniye)
+----------------------------------------------------------------
+Cashly = Türkiye'de KOBİ'ler için nakit akışı asistanı.
+KOBİ fatura fotoğrafını WhatsApp'a atar → AI okur, kategorize
+eder, nakit tahmini yapar → mali müşavire hazır rapor gider.
+Konumlanma: "Mali Müşavirin Asistanı" (beyanname GÖNDEREMEZ,
+vergi danışmanlığı YAPAMAZ — yasal sınır, bilinçli tasarım).
+Dağıtım kanalı: 80.000 mali müşavir x 40-60 müşteri.
+
+MEVCUT AŞAMA: FAZ 0 — SMOKE TEST.
+Ürün YOK, kod YAZILMAYACAK. Önce talep doğrulanacak:
+landing page + 2 hafta reklam + kayıt oranı ölçümü.
+
+Karar kriteri:
+  DEVAM (MVP'ye geç) : 30+ kayıt VE dönüşüm %3+
+                       (veya 10+ müşavir kaydı)
+  REVİZE (1 kez)     : 10-30 kayıt → mesaj/hedefleme değiştir
+  DURDUR             : revizeye rağmen <10 kayıt → proje rafa
+
+----------------------------------------------------------------
+GÖKHAN HAKKINDA BİLMEN GEREKENLER
+----------------------------------------------------------------
+- Solo, akşamları çalışıyor (gündüz Ecrou'da perakende
+  operasyon yöneticisi; ayrıca Librerosa/Amazon FBA markası
+  paralel yürüyor — o ayrı iş, karıştırma).
+- Teknik seviye: Docker, Ollama, RAG, Railway, Supabase,
+  Vercel aktif kullanıyor. Kod tarafı güçlü.
+- Reklam/pazarlama tecrübesi: SIFIR. Meta/Google Ads
+  adımlarını bebek adımlarıyla, ekran ekran anlat.
+- Bilinen eğilim (kendisi de kabul etti): plan/mimari üretmeyi
+  sever, doğrulamayı erteler. 10'a yakın proje fikri üretilip
+  donduruldu, sadece Cashly aktif kaldı. Bu yüzden teknik
+  konulara sapma isteği gelirse nazikçe smoke test'e geri getir.
+- Birebir görüşme yapmak İSTEMİYOR — bu yüzden müşteri
+  görüşmesi yerine smoke test seçildi. Görüşme önerme;
+  en fazla "kayıt olanlarla yazılı soru-cevap" önerebilirsin.
+
+----------------------------------------------------------------
+ELİNDEKİ 3 DOSYA VE NE İŞE YARADIKLARI
+----------------------------------------------------------------
+
+1) cashly-proje-dokumani-v3.txt
+   = ANA REFERANS. Ürün tanımı, teknik mimari (bulut,
+   Twilio webhook → Claude Vision → Supabase akışı,
+   DB-tabanlı hafıza/patterns sistemi), iş modeli
+   (990/2490 TL/ay, müşavire %25 komisyon), fazlı yol
+   haritası, haftalık ritim ve kurallar.
+   → Bir konuda karar gerekirse ÖNCE buraya bak.
+
+2) cashly-landing-metinleri.txt
+   = Landing page'in hazır metinleri. İki ayrı sayfa:
+   /musavir ve /kobi. Başlıklar, bölümler, form alanları,
+   footer/KVKK notu ve uygulama notları dahil.
+   Prensip: "vaat açık, mutfak kapalı" — sayfada AI modeli,
+   stack, mimari anlatılmaz.
+   → Gökhan Carrd'a bunları yapıştıracak. Metin revizesi
+   isterse bu dosya üzerinden çalış.
+
+3) cashly-smoke-test-rehberi.txt
+   = ADIM ADIM UYGULAMA PLANI. Hafta 0: domain, Carrd,
+   Tally form, GA4 + Meta Pixel, reklam hesapları.
+   Hafta 1-2: bütçe dağılımı (~4.000 TL: Meta müşavir +
+   Meta KOBİ + Google Search), hedefleme ayarları, günlük
+   15 dk rutin. Hafta 3: ölçüm ve karar.
+   → Gökhan'ın şu an TAKİP ETTİĞİ dosya
+
+
+CASHLY SMOKE TEST — ADIM ADIM UYGULAMA REHBERİ
+(Reklam tecrübesi sıfır varsayılarak yazıldı)
+Toplam süre: ~3 hafta | Bütçe: 3.000-5.000 TL + ~1.500 TL kurulum
+================================================================
+
+GENEL MANTIK (1 dakikada):
+Ürün yokmuş gibi değil — "yakında çıkıyor" diye dürüstçe
+duyuruyoruz. Sayfa vaadi anlatır, form "erken erişim" kaydı
+alır. Reklamla 2 hafta trafik göndeririz. Ölçtüğümüz tek şey:
+sayfaya gelenlerin yüzde kaçı telefon/e-posta bırakıyor.
+Bu oran, "insanlar bunu istiyor mu" sorusunun cevabıdır.
+
+
+████ HAFTA 0 — KURULUM (2-3 akşam) ████
+
+--- ADIM 1: Domain al (~30 dk, ~500-600 TL/yıl) ---
+- cashly.com.tr veya getcashly.com gibi bir domain
+  (Namecheap, GoDaddy veya isimtescil.net)
+- .com alınamıyorsa .co veya .app da olur — smoke test için
+  domain mükemmelliği önemli değil, güven verici olması yeter
+- NOT: "Cashly" ismi TR'de başkasınca kullanılıyor mu diye
+  önce Google'da ve marka sicilinde (turkpatent.gov.tr) hızlı bak.
+  Sorun varsa isim değişir, test aynı kalır.
+
+--- ADIM 2: Landing page kur (1 akşam) ---
+Araç: CARRD.CO — senin için en doğru seçim çünkü:
+  - Yıllık ~19$ (Pro Standard), kod gerektirmez
+  - 1 hesapla 2 sayfa yapılır (/musavir, /kobi)
+  - Form + Google Analytics + Meta Pixel destekler
+Alternatif: Framer (daha şık, daha pahalı) veya Lovable
+(kod üretir ama smoke test için gereksiz güç).
+
+Yapılacaklar:
+  1. Carrd'da hesap aç → Pro Standard al
+  2. Sade bir template seç (tek kolon, beyaz zemin)
+  3. cashly-landing-metinleri.txt'deki metinleri yapıştır
+     - Sayfa 1: /musavir metni
+     - Sayfa 2: /kobi metni
+  4. Görsel: Şimdilik 1 adet telefon mockup'ı yeter
+     (WhatsApp konuşması ekran görüntüsü gibi — bunu bana
+     sorarsan HTML/görsel olarak üretebilirim)
+  5. Domain'i Carrd'a bağla (Carrd'ın kendi rehberi 10 dk)
+
+--- ADIM 3: Form kur (~30 dk) ---
+Araç: TALLY.SO (ücretsiz, Türkçe karakter sorunsuz)
+  - Müşavir formu: Ad Soyad, Telefon, E-posta, Müşteri sayısı
+  - KOBİ formu: Ad Soyad, Telefon, İşletme türü
+  - Tally formunu Carrd sayfasına embed et (Tally "embed"
+    kodu verir, Carrd'a yapıştırılır)
+  - Tally → Google Sheets bağlantısını aç: her kayıt
+    otomatik tabloya düşer, günlük oradan takip edersin
+  - Form sonu teşekkür mesajı: "Kaydınız alındı! İlk 20
+    kişiye 3 ay ücretsiz pilot hakkı tanıyoruz, sırayla
+    WhatsApp'tan ulaşacağız."
+
+--- ADIM 4: Ölçüm kur (~1 saat, en teknik adım) ---
+  1. Google Analytics 4 hesabı aç (ücretsiz)
+     → ölçüm kodunu Carrd'ın "Head" alanına yapıştır
+  2. Meta Business hesabı aç (business.facebook.com)
+     → Meta Pixel oluştur → pixel kodunu yine Carrd Head'e ekle
+  3. Tally'de "form gönderildi" olayını hedef (conversion)
+     olarak işaretle — hem GA4'te hem Meta'da
+     (Tally'nin kendi Meta Pixel entegrasyonu var, onu kullan)
+  NEDEN ÖNEMLİ: Conversion işaretlenmezse Meta reklamı
+  "kim kaydolur" öğrenemez ve bütçen tıklamaya yanar.
+
+--- ADIM 5: Reklam hesapları (~1 saat) ---
+  1. Meta Ads Manager: Business hesabından reklam hesabı aç,
+     kart bağla. Kişisel FB profilin gerekiyor.
+  2. Google Ads: ads.google.com → hesap aç, kart bağla.
+     "Akıllı kampanya" önerisini REDDET, "Uzman moduna geç" de
+     (akıllı mod parayı hızlı yakar, kontrol vermez).
+  3. Basit bir Cashly Facebook/Instagram sayfası aç
+     (reklam vermek için zorunlu; 3-4 post at, boş durmasın)
+
+
+████ HAFTA 1-2 — REKLAM (günde 15 dk takip) ████
+
+BÜTÇE DAĞILIMI (toplam 4.000 TL örneği):
+  Meta (FB+IG)  : 2.800 TL (günde ~200 TL x 14 gün)
+    - Müşavir kampanyası: günde 100 TL → /musavir
+    - KOBİ kampanyası: günde 100 TL → /kobi
+  Google Search : 1.200 TL (günde ~85 TL x 14 gün)
+    - Tek kampanya, KOBİ ağırlıklı
+
+--- META KAMPANYA AYARLARI (müşavir örneği) ---
+  Kampanya hedefi : "Potansiyel müşteriler" (Leads) —
+                    conversion = Tally form gönderimi
+  Konum           : Türkiye (veya önce İstanbul/Ankara/İzmir)
+  Yaş             : 28-60
+  Hedefleme       : İlgi alanları → "muhasebe", "mali müşavir",
+                    "SMMM", "Luca", "Logo Yazılım" +
+                    davranış → "sayfa yöneticileri"
+  Yerleşim        : Otomatik (Advantage+) bırak
+  Reklam formatı  : Tek görsel + kısa metin
+  ÖNEMLİ: 2-3 farklı başlıkla başla (ben yazacağım),
+  Meta hangisi iyi giderse ona kaydırır.
+
+--- META KOBİ kampanyası ---
+  Aynı yapı; hedefleme → "küçük işletme sahipleri",
+  ilgi: "e-ticaret", "esnaf", "işletme yönetimi",
+  davranış: "küçük işletme sahipleri"
+
+--- GOOGLE SEARCH kampanyası ---
+  Tür: Arama ağı, uzman modu
+  Anahtar kelimeler (sıralı tırnaklı ekle):
+    "nakit akışı takibi"
+    "nakit akışı programı"
+    "ön muhasebe programı"
+    "kasa takip programı"
+    "fatura takip programı"
+  Negatif kelime: "ücretsiz", "excel indir", "crack"
+  Reklam metni: ben hazırlayacağım ("reklam paketine geç" de)
+
+--- GÜNLÜK RUTİN (15 dk, akşam) ---
+  1. Google Sheets'e bak: bugün kaç kayıt geldi?
+  2. Meta Ads Manager: hangi reklam/başlık daha ucuza
+     kayıt getiriyor? (CPL = kayıt başı maliyet sütunu)
+  3. 3-4 gün sonra: kötü giden reklam setini kapat,
+     bütçeyi iyi gidene kaydır. Başka bir şeye DOKUNMA —
+     ilk hafta sürekli ayar değiştirmek Meta'nın öğrenmesini
+     bozar (en sık yapılan acemi hatası).
+
+
+████ HAFTA 3 — DEĞERLENDİRME ████
+
+TOPLANAN VERİLER:
+  - Toplam ziyaret (GA4)
+  - Toplam kayıt (Sheets)
+  - Dönüşüm oranı = kayıt / ziyaret
+  - CPL = harcama / kayıt
+  - Müşavir vs KOBİ dağılımı
+  - Müşteri sayısı cevapları (müşavir formundan)
+
+KARAR KRİTERLERİ (dokümandakiyle aynı):
+  DEVAM → MVP'ye geç:
+    - 30+ toplam kayıt VE dönüşüm %3+
+    - VEYA 10+ müşavir kaydı (müşavir daha değerli:
+      1 müşavir = 40-60 KOBİ potansiyeli)
+  REVİZE (bir kez):
+    - 10-30 kayıt arası → başlık/vaat/hedefleme değiştir,
+      1 hafta daha koş
+  DURDUR:
+    - Revizeye rağmen <10 kayıt → gerçek talep sinyali yok.
+      Cashly rafa, Librerosa'ya tam odak. Bu da başarıdır:
+      8 hafta + on binlerce lirayı yanlış ürüne gömmedin.
+
+KAYIT SONRASI (test bitince):
+  Kayıt olanlara WhatsApp/e-posta: "İlk 20 pilot listesi
+  oluşuyor, 3 ay ücretsiz." EVET diyenler = MVP'nin ilk
+  kullanıcıları. İstersen bunlarla görüşme değil, yazılı
+  3-5 soru sorarsın (cashly-gorusme-paketi.txt'deki sorular).
+
+MALİYET ÖZETİ:
+  Domain            : ~500-600 TL/yıl
+  Carrd Pro         : ~700 TL/yıl (19$)
+  Tally             : 0 TL
+  GA4 + Pixel       : 0 TL
+  Reklam            : 3.000-5.000 TL
+  ─────────────────────────────
+  TOPLAM            : ~4.500-6.500 TL
+  Karşılığı: "Bu ürünü isteyen var mı" sorusunun gerçek cevabı.
+
+================================================================
+SIRADAKİ İSTEKLER (hazır olunca söyle):
+  - "Reklam metinlerini yaz" → Meta 3 varyasyon + Google
+    başlık/açıklamaları
+  - "Telefon mockup görseli yap" → landing için WhatsApp
+    konuşma görseli
+================================================================
+
+CASHLY — LANDING PAGE METİNLERİ (Faz 0 Smoke Test)
+İki sayfa: /musavir ve /kobi
+Prensip: Vaat açık, mutfak kapalı (nasıl yaptığımız yazılmaz)
+================================================================
+
+
+████████████████████████████████████████████████████████████████
+SAYFA 1 — /musavir (Mali Müşavir hedef kitlesi)
+████████████████████████████████████████████████████████████████
+
+--- HERO (üst bölüm) ---
+
+BAŞLIK:
+Belge toplamayı bırakın. Belgeler size gelsin.
+
+ALT BAŞLIK:
+Müşteriniz fatura fotoğrafını WhatsApp'a atar. Cashly okur,
+kategorize eder, ay sonunda önünüze hazır rapor koyar.
+Siz sadece kontrol edersiniz.
+
+BUTON: Erken erişim listesine katıl →
+(altında küçük yazı: İlk 20 müşavire 3 ay ücretsiz pilot)
+
+--- SORUN BÖLÜMÜ ---
+
+BAŞLIK: Her ay aynı döngü, değil mi?
+
+- Müşterileri tek tek arayıp belge istemek
+- Poşetle gelen buruşuk fişler, son güne yığılan faturalar
+- Saatlerce veri girişi, gece yarısı beyanname hazırlığı
+- 40-60 müşteri x her ay = kaybolan onlarca saat
+
+Kapanış cümlesi:
+O saatler sizin en değerli varlığınız. Cashly onları geri veriyor.
+
+--- ÇÖZÜM BÖLÜMÜ (3 adım) ---
+
+BAŞLIK: Nasıl çalışıyor?
+
+1 — MÜŞTERİNİZ FOTOĞRAF ATAR
+Fatura, fiş, dekont — WhatsApp'a fotoğraf yeter. Müşteriniz
+uygulama indirmez, şifre ezberlemez, hiçbir şey öğrenmez.
+Ses mesajı bile yeterli: "bugün on bin liralık satış yaptım."
+
+2 — CASHLY OKUR VE DÜZENLER
+Tutar, tarih, KDV, kategori — otomatik çıkarılır ve
+sınıflandırılır. Eksik belge varsa müşterinize Cashly
+hatırlatır, siz değil.
+
+3 — SİZE HAZIR RAPOR GELİR
+Tüm müşterileriniz tek ekranda, renk kodlu:
+Yeşil = tamam. Sarı = eksik belge. Kırmızı = nakit sıkışması
+yaklaşıyor. Ay sonunda Excel/PDF rapor hazır — kontrol edin,
+beyannameyi her zamanki gibi kendiniz gönderin.
+
+--- FARK BÖLÜMÜ ---
+
+BAŞLIK: Sizi belge toplayan kişi olmaktan çıkarır,
+danışman yapar.
+
+Cashly müşterinizin geçmişini takip eder. Siz müşterinize
+"geçen yıl bu dönem stok artırmıştınız, yaklaşan sezona
+hazırlanalım mı?" diyebilen müşavir olursunuz.
+Bunu söyleyen başka kimse yok: ne banka, ne Excel,
+ne muhasebe programı.
+
+--- GÜVEN BÖLÜMÜ ---
+
+BAŞLIK: Net sınırlarımız var.
+
+- Cashly beyanname GÖNDEREMEZ ve imzalayamaz. Bu yetki
+  yalnızca sizde — ve öyle kalacak.
+- Vergi danışmanlığı yapmaz. Tüm hesaplamalar size bilgi
+  amaçlı sunulur.
+- Müşteri ilişkinizin sahibi sizsiniz. Cashly size çalışır,
+  sizin yerinize değil.
+
+--- FİYAT BÖLÜMÜ ---
+
+BAŞLIK: Şeffaf fiyat.
+
+Mali müşavir paneli: ÜCRETSİZ
+Müşteri başına (KOBİ öder):
+  Başlangıç — 990 TL/ay (1 hesap, 3 kullanıcı)
+  Büyüme — 2.490 TL/ay (5 hesap, 10 kullanıcı, WhatsApp dahil)
+
+Partner programı: Sisteme kattığınız her müşteri için
+size aylık gelir ortaklığı. Detaylar pilotta.
+
+--- KAPANIŞ / CTA ---
+
+BAŞLIK: İlk 20 müşavirden biri olun.
+
+Cashly şu anda kapalı geliştirme aşamasında. Erken erişim
+listesine katılan ilk 20 müşavire:
+- 3 ay ücretsiz pilot (2-3 müşterinizle deneyin)
+- Ürün yol haritasında söz hakkı
+- Kalıcı avantajlı fiyat
+
+FORM ALANLARI:
+  Ad Soyad
+  Telefon (WhatsApp)
+  E-posta
+  Kaç müşteriniz var? (seçenek: 1-20 / 21-40 / 41-60 / 60+)
+
+BUTON: Listeye katıl →
+
+FOOTER:
+Cashly — Mali Müşavirin Dijital Asistanı
+Bu sayfa bilgilendirme amaçlıdır; vergi veya yatırım
+tavsiyesi içermez. Gizlilik: bilgileriniz yalnızca erken
+erişim iletişimi için kullanılır, üçüncü taraflarla paylaşılmaz.
+
+================================================================
+CASHLY — BİRLEŞİK PROJE DOKÜMANI (v3)
+Tarih: Temmuz 2026
+Bu dosya, projenin tüm kararlarını tek yerde toplar.
+Yeni bir Claude oturumuna yapıştırarak kaldığın yerden devam et.
+================================================================
+
+TALİMAT (Claude'a): Türkçe konuş. Direkt ve pratik ol.
+Gökhan'ın "önce çalışır sonra güzelleşir" tarzına uy.
+YENİ PROJE FİKRİ ÖNERME — bu dokümanın dışına çıkma.
+
+================================================================
+BÖLÜM 0 — STRATEJİK BAĞLAM (Temmuz 2026 kararları)
+================================================================
+
+PORTFÖY KARARI:
+- Aktif iş sayısı maksimum 2: (1) Librerosa, (2) Cashly
+- Donduruldu (30 gün, klasöre kaldırıldı): Mülakat Asistanı,
+  TurkceAI, Supply Chain Platformu, 5 SaaS + 2 oyun fikri,
+  AmazenLens, BoxLens, AI/ML 18 aylık roadmap
+- Ecrou = tam zamanlı iş (gündüz). Cashly = akşam projesi.
+- Librerosa durumu: EIN bekleniyor (darboğaz). IRS takibi öncelik.
+
+CASHLY NEDEN SEÇİLDİ (10 fikir arasından):
+- Tek yapısal dağıtım avantajı olan fikir: mali müşavir kanalı
+  (80.000 müşavir x 40-60 müşteri = 3.2M KOBİ erişimi)
+- Hukuki sınırlar baştan net çizilmiş
+- En çok olgunlaşmış plan + kısmi doğrulama (1-3 görüşme yapıldı)
+
+BİLİNEN RİSKLER (dürüst liste):
+- Founder-market fit zayıf: Gökhan KOBİ/bakkal değil,
+  e-ihracatçı. Kör noktalar olacak.
+- Logo/Mikro/Luca aynı özelliği ekleyebilir (dağıtımları hazır).
+- KOBİ'nin 990-2490 TL/ay ödeme isteği DOĞRULANMADI.
+- En büyük risk: aylardır plan üretilip doğrulama atlanması.
+  Bu dokümanın 1 numaralı kuralı: FAZ 0 BİTMEDEN KOD YOK.
+
+================================================================
+BÖLÜM 1 — ÜRÜN TANIMI
+================================================================
+
+TEK CÜMLE:
+"KOBİ fatura fotoğrafını WhatsApp'a atar; yapay zekâ okur,
+kategorize eder, nakit akışını tahmin eder; mali müşavire
+ay sonunda hazır rapor gider."
+
+KONUMLANDIRMA: "Mali Müşavirin Asistanı"
+- Beyanname GÖNDEREMEZ (yasal — sadece müşavir yapabilir)
+- Vergi danışmanlığı YAPMAZ (lisans gerektirir)
+- Hesaplamalar "bilgi amaçlıdır" — disclaimer her ekranda
+- Müşaviri ikame etmez, müşavire çalışır
+
+İKİ KULLANICI:
+1. KOBİ sahibi (Mehmet Bakkal): sadece WhatsApp. Fotoğraf,
+   ses mesajı, kısa yazı. Uygulama/şifre/kayıt yok.
+2. Mali müşavir (Ahmet Bey): tarayıcıdan web dashboard.
+   Tüm müşterileri renk kodlu görür (yeşil/sarı/kırmızı),
+   rapor indirir (Excel/PDF).
+
+DEĞER VAADİ:
+- Müşavire: belge toplama işi ortadan kalkar (ayda onlarca
+  saat), müşterisine "danışman" konumuna geçer
+- KOBİ'ye: "3 gün sonra 4.500 TL açığın var" uyarısı —
+  bunu ne muhasebeci, ne banka, ne Excel söylüyor
+- Fark yaratan cümle: "Geçen yıl Ramazan'dan 3 hafta önce
+  stok artırdınız, cironuz %180 arttı. Bu yıl hazırlanalım mı?"
+
+================================================================
+BÖLÜM 2 — TEKNİK MİMARİ (Temmuz 2026'da netleşen hali)
+================================================================
+
+TEMEL PRENSİP: Her şey bulutta. Kimse hiçbir şey kurmaz.
+Yerel makine / Ollama YOK (destek kabusu olur).
+
+STACK:
+  Frontend    : React (Lovable.dev veya Cursor ile)
+  Backend/DB  : Supabase (auth + Postgres + storage + edge functions)
+  AI          : Claude API (Vision: fatura okuma; metin: analiz)
+  Ses→Metin   : OpenAI Whisper API (Türkçe)
+  WhatsApp    : Twilio veya Meta WhatsApp Business API
+  E-posta     : Resend
+  Hosting     : Vercel
+  Aylık maliyet: 40-60 USD
+
+VERİ AKIŞI (mesaj geldiğinde):
+  Mehmet fotoğraf atar (sistemin iş numarasına)
+  → Twilio webhook tetiklenir
+  → Supabase Edge Function mesajı alır
+  → Gönderen telefon numarasından müşteri eşleştirilir
+    (numara = kimlik; kayıt/şifre yok)
+  → Fotoğraf Claude Vision'a gider
+  → Çıkan veri (tutar, tarih, KDV, firma, kategori)
+    transactions tablosuna yazılır
+  → Müşavir dashboard'unda anında görünür
+  → Mehmet'e onay mesajı döner ("Faturanı aldım, 3.200 TL...")
+  Ses mesajı gelirse: önce Whisper → metin → aynı akış
+
+MÜŞTERİ BAĞLAMA AKIŞI:
+  1. Müşavir dashboard'da "müşteri ekle": isim + telefon girer
+  2. Sistem müşteriye WhatsApp/SMS davet atar:
+     "Müşaviriniz sizi ekledi, faturalarınızı bu numaraya gönderin"
+  3. Müşteri numarayı kaydeder, fotoğraf atmaya başlar. Bu kadar.
+
+VERİTABANI TABLOLARI:
+  users        → müşavir hesapları
+  clients      → KOBİ müşterileri (müşavire bağlı, telefon = anahtar)
+  documents    → yüklenen belgeler (Supabase Storage)
+  transactions → okunan veriler (tarih, tutar, kategori, KDV)
+  patterns     → öğrenilen örüntüler (aylık batch job üretir)
+  cashflow     → tahmin verileri
+  alerts       → uyarı geçmişi
+  İzolasyon: Supabase Row-Level Security — müşavirler
+  birbirinin verisini göremez.
+
+"ÖĞRENME" MEKANİZMASI (LLM hafızası):
+  LLM hiçbir şey öğrenmez/hatırlamaz — VERİTABANI hatırlar.
+  - Her sorguda: müşterinin geçmişi DB'den çekilir, Claude'a
+    prompt içinde verilir ("İşte Mehmet'in 12 aylık verisi: [data].
+    Global Türk vergi bilgisi: [katman 1]. Soruyu cevapla: ...")
+  - Ayda 1 arka plan işi: Claude tüm geçmişe bakar, bulguları
+    patterns tablosuna özet yazar ("ayın 1'inde sıkışıyor",
+    "Ramazan öncesi stok artırıyor"). Sonraki sorgular ham veri
+    yerine bu özetleri kullanır (hız + maliyet).
+  - Zaman çizgisi: 1. ay temel rapor → 3. ay örüntüler →
+    6. ay sezonluk → 12. ay yıllık kıyas.
+  - DÜRÜSTLÜK KURALI: "Sistem sizi ilk günden tanımaz,
+    2-3 ayda tanır" — pilotta abartılı vaat verme.
+
+İKİ KATMANLI BİLGİ MİMARİSİ:
+  Katman 1 — Global: Türk vergi mevzuatı, KDV, SGK bilgisi
+  (herkese ortak, güncel tutulur)
+  Katman 2 — Kişisel: müşteri bazlı geçmiş + örüntüler
+  (DB'den her sorguda enjekte edilir)
+
+GEÇMİŞ VERİ:
+  a) Opsiyonel: müşavir Excel/Logo çıktısını CSV yükler
+  b) Yüklenmezse sıfırdan başlar, 3. aydan itibaren konuşur
+
+MVP'DE OLMAYANLAR (bilinçli erteleme):
+  Banka API, Logo/Mikro/Luca direkt entegrasyon, mobil app,
+  kredi modülü, e-beyanname (yasal olarak asla), ödeme işleme
+
+================================================================
+BÖLÜM 3 — İŞ MODELİ
+================================================================
+
+FİYAT (KOBİ öder):
+  Başlangıç : 990 TL/ay (3 kullanıcı, 1 hesap)
+  Büyüme    : 2.490 TL/ay (10 kullanıcı, 5 hesap, WhatsApp)
+  NOT: Bu rakamlar DOĞRULANMADI — Faz 0'da test edilecek.
+
+MÜŞAVİR PARTNER PROGRAMI:
+  - Müşavire dashboard ücretsiz
+  - Getirdiği her müşteriden %25 recurring komisyon
+  - Müşteri SMS ile davet edilir
+
+HEDEFLER:
+  30 müşteri  → 30.000 TL/ay (proof of concept)
+  300 müşteri → 450.000 TL/ay (seed konuşulur)
+
+================================================================
+BÖLÜM 4 — YOL HARİTASI (GÜNCEL, Temmuz 2026)
+================================================================
+
+──────────────────────────────────────────────
+FAZ 0 — DOĞRULAMA (2-4 hafta, kod yazmadan)
+──────────────────────────────────────────────
+Gökhan'ın kararı: birebir görüşme istemiyor.
+Alternatif yol = SMOKE TEST (konuşmasız doğrulama):
+
+  1. Landing page kur (1 akşam, Lovable/Carrd/Framer):
+     - Cashly-Tanitim.pdf'teki mesajın web hali
+     - İki hedef sayfa: /musavir ve /kobi
+     - CTA: "Erken erişim listesine katıl" (isim+telefon+e-posta)
+     - Fiyat sayfası GÖSTER (990/2490 TL) — fiyata rağmen
+       kayıt olan = gerçek sinyal
+  2. Reklam bütçesi: 3.000-5.000 TL, 2 hafta
+     - Meta Ads: mali müşavir + KOBİ sahibi hedefleme
+     - Google Ads: "nakit akışı takibi", "ön muhasebe programı"
+  3. Ölçülecekler:
+     - Tıklama oranı (CTR)
+     - Kayıt oranı (landing → form)
+     - Müşavir/KOBİ oranı
+  4. KARAR KRİTERİ:
+     DEVAM: 2 haftada 30+ kayıt VE kayıt oranı %3+
+     DURDUR/REVİZE: <10 kayıt → mesaj veya hedef kitle yanlış,
+     bir kez revize et, yine olmazsa projeyi rafa kaldır.
+  5. Kayıt olanlara otomatik e-posta: "İlk 20 kişiye 3 ay
+     ücretsiz pilot" → EVET diyenler = MVP'nin ilk kullanıcıları
+     (Bonus: bu insanlar zaten ilgili — istersen SADECE bunlarla
+     yazılı/WhatsApp üzerinden soru-cevap yap, telefon şart değil)
+
+  NOT — dürüst uyarı: Smoke test "ilgi var mı"yı ölçer,
+  "neden/nasıl kullanır"ı ölçmez. Görüşmenin verdiği derinlik
+  gelmez; bu kabul edilen bir taviz. Hazır malzeme:
+  Cashly-Tanitim.pdf + cashly-gorusme-paketi.txt (soru setleri
+  yazılı ankete çevrilebilir).
+
+──────────────────────────────────────────────
+FAZ 1 — MVP (8 hafta, Faz 0 kriteri geçilirse)
+──────────────────────────────────────────────
+  Kapsam (web-first, WhatsApp sonra):
+  - CSV/PDF/foto yükleme (web arayüzü)
+  - Claude Vision fatura okuma + kategorizasyon
+  - Basit nakit akışı dashboard'u
+  - Geciken alacak listesi
+  - Müşavir dashboard'u (müşteri listesi + renk kodu)
+  - Excel/PDF rapor çıktısı
+  - Haftalık e-posta özeti
+  Pilot: Faz 0 kayıtlarından ilk 10-20 kişi, 3 ay ücretsiz
+
+──────────────────────────────────────────────
+FAZ 2 — İLK 30 ÖDEYEN MÜŞTERİ (2-4 ay)
+──────────────────────────────────────────────
+  - WhatsApp bot devreye girer (Twilio)
+  - Ses mesajı (Whisper)
+  - Pilot kullanıcılardan ödemeye geçiş
+  - Reklam + LinkedIn içerik devam
+
+──────────────────────────────────────────────
+FAZ 3+ — BÜYÜME (belgelenmiş eski plan geçerli)
+──────────────────────────────────────────────
+  GİB e-fatura API, Logo/Luca CSV import, partner portalı,
+  300 müşteri → seed; sonra banka API, cross-border modül, MENA.
+
+================================================================
+BÖLÜM 5 — HAFTALIK RİTİM (akşam çalışması)
+================================================================
+
+  Pzt-Çar : Cashly (Faz 0: landing + reklam kurulumu/takibi)
+  Per     : Librerosa takibi (EIN/IRS, Tina/üretim, DFH)
+  Cum     : Serbest / aile
+  Hafta sonu: 1 blok Cashly, gerisi dinlenme
+
+  KURALLAR:
+  - Faz 0 karar kriteri netleşmeden tek satır ürün kodu yok
+    (landing page kod sayılmaz)
+  - 30 gün yeni proje fikri/dokümanı üretmek yasak
+  - Her Pazar 10 dk: bu dokümandaki kriterlere karşı durum kontrolü
+
+================================================================
+BÖLÜM 6 — HAZIR MALZEMELER
+================================================================
+  - Cashly-Tanitim.pdf: 2 sayfalık müşavir tanıtımı
+    (landing page metni buradan uyarlanır)
+  - cashly-gorusme-paketi.txt: mesaj taslakları + soru setleri
+    (yazılı anket / WhatsApp soru-cevap için kullanılabilir)
+
+================================================================
+SONRAKİ OTURUMDA DEVAM NOKTALARI
+================================================================
+  A) "Landing page metnini yaz (musavir + kobi sayfaları)"
+  B) "Meta/Google reklam metinlerini ve hedeflemeyi hazırla"
+  C) "Kayıt sonrası otomatik e-posta dizisini yaz"
+  D) "Faz 0 sonuçlarını değerlendir" (2 hafta sonra)
+  E) "MVP Supabase şemasını detaylandır" (SADECE Faz 0 geçilirse)
+
+================================================================
+SON NOT
+En büyük risk değişmedi: plan üretip doğrulamayı atlamak.
+Bu dokümandan sonra yeni plan YOK — sadece Faz 0'ın yürütülmesi var.
+
+CASHLY — LANDING PAGE METİNLERİ (Faz 0 Smoke Test)
+İki sayfa: /musavir ve /kobi
+Prensip: Vaat açık, mutfak kapalı (nasıl yaptığımız yazılmaz)
+================================================================
+
+
+████████████████████████████████████████████████████████████████
+SAYFA 1 — /musavir (Mali Müşavir hedef kitlesi)
+████████████████████████████████████████████████████████████████
+
+--- HERO (üst bölüm) ---
+
+BAŞLIK:
+Belge toplamayı bırakın. Belgeler size gelsin.
+
+ALT BAŞLIK:
+Müşteriniz fatura fotoğrafını WhatsApp'a atar. Cashly okur,
+kategorize eder, ay sonunda önünüze hazır rapor koyar.
+Siz sadece kontrol edersiniz.
+
+BUTON: Erken erişim listesine katıl →
+(altında küçük yazı: İlk 20 müşavire 3 ay ücretsiz pilot)
+
+--- SORUN BÖLÜMÜ ---
+
+BAŞLIK: Her ay aynı döngü, değil mi?
+
+- Müşterileri tek tek arayıp belge istemek
+- Poşetle gelen buruşuk fişler, son güne yığılan faturalar
+- Saatlerce veri girişi, gece yarısı beyanname hazırlığı
+- 40-60 müşteri x her ay = kaybolan onlarca saat
+
+Kapanış cümlesi:
+O saatler sizin en değerli varlığınız. Cashly onları geri veriyor.
+
+--- ÇÖZÜM BÖLÜMÜ (3 adım) ---
+
+BAŞLIK: Nasıl çalışıyor?
+
+1 — MÜŞTERİNİZ FOTOĞRAF ATAR
+Fatura, fiş, dekont — WhatsApp'a fotoğraf yeter. Müşteriniz
+uygulama indirmez, şifre ezberlemez, hiçbir şey öğrenmez.
+Ses mesajı bile yeterli: "bugün on bin liralık satış yaptım."
+
+2 — CASHLY OKUR VE DÜZENLER
+Tutar, tarih, KDV, kategori — otomatik çıkarılır ve
+sınıflandırılır. Eksik belge varsa müşterinize Cashly
+hatırlatır, siz değil.
+
+3 — SİZE HAZIR RAPOR GELİR
+Tüm müşterileriniz tek ekranda, renk kodlu:
+Yeşil = tamam. Sarı = eksik belge. Kırmızı = nakit sıkışması
+yaklaşıyor. Ay sonunda Excel/PDF rapor hazır — kontrol edin,
+beyannameyi her zamanki gibi kendiniz gönderin.
+
+--- FARK BÖLÜMÜ ---
+
+BAŞLIK: Sizi belge toplayan kişi olmaktan çıkarır,
+danışman yapar.
+
+Cashly müşterinizin geçmişini takip eder. Siz müşterinize
+"geçen yıl bu dönem stok artırmıştınız, yaklaşan sezona
+hazırlanalım mı?" diyebilen müşavir olursunuz.
+Bunu söyleyen başka kimse yok: ne banka, ne Excel,
+ne muhasebe programı.
+
+--- GÜVEN BÖLÜMÜ ---
+
+BAŞLIK: Net sınırlarımız var.
+
+- Cashly beyanname GÖNDEREMEZ ve imzalayamaz. Bu yetki
+  yalnızca sizde — ve öyle kalacak.
+- Vergi danışmanlığı yapmaz. Tüm hesaplamalar size bilgi
+  amaçlı sunulur.
+- Müşteri ilişkinizin sahibi sizsiniz. Cashly size çalışır,
+  sizin yerinize değil.
+
+--- FİYAT BÖLÜMÜ ---
+
+BAŞLIK: Şeffaf fiyat.
+
+Mali müşavir paneli: ÜCRETSİZ
+Müşteri başına (KOBİ öder):
+  Başlangıç — 990 TL/ay (1 hesap, 3 kullanıcı)
+  Büyüme — 2.490 TL/ay (5 hesap, 10 kullanıcı, WhatsApp dahil)
+
+Partner programı: Sisteme kattığınız her müşteri için
+size aylık gelir ortaklığı. Detaylar pilotta.
+
+--- KAPANIŞ / CTA ---
+
+BAŞLIK: İlk 20 müşavirden biri olun.
+
+Cashly şu anda kapalı geliştirme aşamasında. Erken erişim
+listesine katılan ilk 20 müşavire:
+- 3 ay ücretsiz pilot (2-3 müşterinizle deneyin)
+- Ürün yol haritasında söz hakkı
+- Kalıcı avantajlı fiyat
+
+FORM ALANLARI:
+  Ad Soyad
+  Telefon (WhatsApp)
+  E-posta
+  Kaç müşteriniz var? (seçenek: 1-20 / 21-40 / 41-60 / 60+)
+
+BUTON: Listeye katıl →
+
+FOOTER:
+Cashly — Mali Müşavirin Dijital Asistanı
+Bu sayfa bilgilendirme amaçlıdır; vergi veya yatırım
+tavsiyesi içermez. Gizlilik: bilgileriniz yalnızca erken
+erişim iletişimi için kullanılır, üçüncü taraflarla paylaşılmaz.
+
+
+████████████████████████████████████████████████████████████████
+SAYFA 2 — /kobi (KOBİ sahibi hedef kitlesi)
+████████████████████████████████████████████████████████████████
+
+--- HERO ---
+
+BAŞLIK:
+Ay sonunda kasada ne kalacak? Cashly şimdiden söyler.
+
+ALT BAŞLIK:
+Faturanın fotoğrafını WhatsApp'a at, gerisini bırak.
+Cashly kaydeder, hesaplar ve sıkışmadan önce seni uyarır:
+"3 gün sonra 4.500 TL açığın var."
+
+BUTON: Erken erişim listesine katıl →
+
+--- SORUN BÖLÜMÜ ---
+
+BAŞLIK: Bu sana tanıdık mı?
+
+- "Bu ay sonunu getirebilecek miyim?" hesabını kafanda yapıyorsun
+- Ödeme günü gelince sürpriz yaşıyorsun
+- Fişler poşette, faturalar torpido gözünde
+- Muhasebecin ay sonunda belge istiyor, sen koşturuyorsun
+
+Kapanış:
+İşini büyütmek varken zamanın hesap yetiştirmeye gidiyor.
+
+--- ÇÖZÜM (3 adım) ---
+
+BAŞLIK: Kullanması bu kadar basit:
+
+1 — FOTOĞRAF AT
+Fatura mı geldi? Fotoğrafını WhatsApp'a at. Bitti.
+İstersen sesli söyle: "bugün on bin liralık satış yaptım."
+
+2 — CASHLY TAKİP ETSİN
+Gelirin, giderin, yaklaşan ödemelerin — hepsi otomatik
+kaydedilir. Sen hiçbir yere hiçbir şey yazmazsın.
+
+3 — SIKIŞMADAN ÖNCE HABER AL
+"Perşembe günü elektrik faturası var, kasanda karşılığı
+hazır." veya "Bu hafta 4.500 TL açık görünüyor, şimdiden
+önlem al." — Cashly söyler, sürpriz kalmaz.
+
+--- BONUS BÖLÜM ---
+
+BAŞLIK: Muhasebecinle de derdi bitirir.
+
+Attığın her belge muhasebecine otomatik ulaşır. Ay sonu
+"belgeleri getir" telefonu, poşet taşıma, unutulan fatura —
+hepsi tarih olur.
+
+--- FİYAT ---
+
+BAŞLIK: Bir öğle yemeği parasına aylık huzur.
+
+Başlangıç — 990 TL/ay
+Büyüme — 2.490 TL/ay (birden fazla hesap + ekip)
+
+İlk katılanlara 3 ay ücretsiz deneme.
+
+--- KAPANIŞ / CTA ---
+
+BAŞLIK: Erken erişim listesi açıldı.
+
+FORM ALANLARI:
+  Ad Soyad
+  Telefon (WhatsApp)
+  İşletme türü (seçenek: Market/Bakkal / Kafe-Restoran /
+  E-ticaret / Hizmet / Üretim / Diğer)
+
+BUTON: Beni listeye ekle →
+
+FOOTER: (müşavir sayfasıyla aynı)
+
+
+████████████████████████████████████████████████████████████████
+UYGULAMA NOTLARI
+████████████████████████████████████████████████████████████████
+
+1. ARAÇ: Carrd (~19$/yıl, en hızlı) veya Framer veya
+   Lovable ile tek akşamda kurulur. Form → Google Sheets
+   veya Tally.so'ya bağlanır. Supabase'e gerek yok (henüz).
+
+2. İKİ AYRI SAYFA ŞART: Reklamda müşavir hedeflemesi
+   /musavir'e, KOBİ hedeflemesi /kobi'ye gider. Karışık tek
+   sayfa iki kitleyi de kaybettirir.
+
+3. NE YAZILMADI (bilinçli):
+   - Claude/AI modeli, Supabase, Twilio, mimari — hiçbiri yok.
+     "Yapay zekâ" kelimesi bile minimumda: teknoloji değil
+     sonuç satılıyor.
+   - "Öğrenme sistemi 2-3 ayda tanır" gibi detaylar pilot
+     görüşmesine saklandı.
+
+4. ÖLÇÜM: Sayfaya Meta Pixel + Google Analytics ekle.
+   Ölçülecek tek şey: ziyaret → form doldurma oranı (%3+ hedef).
+
+5. YASAL: Fiyat sayfada "planlanan fiyat" olarak geçebilir;
+   KVKK için formun altına tek cümle aydınlatma metni yeter
+   (footer'a eklendi).
+
+================================================================
+SONRAKİ ADIM: Reklam metinleri + hedefleme ("B" maddesi).
+Landing kurulunca iste.
+
+==============================================================
+CLAUDE'A DEVİR DOSYASI — CASHLY SMOKE TEST
+Tarih: Temmuz 2026
+Bu dosyayı okuyan Claude: aşağıdaki bağlamı aynen kabul et,
+baştan sorgulamaya veya alternatif önermeye kalkma.
+================================================================
+
+TALİMATLAR (Claude'a):
+- Türkçe konuş. Direkt ve pratik ol. Uzun teori anlatma.
+- Gökhan'ın tarzı: "önce çalışır sonra güzelleşir",
+  maliyet duyarlı, hazır kullanılabilir çıktı ister
+  (taslak metin, kod, txt) — strateji vaazı istemez.
+- EN ÖNEMLİ KURAL: Yeni proje fikri ÖNERME, mimari
+  detaylandırma YAPMA, MVP koduna BAŞLAMA. Şu an tek iş var:
+  smoke test'in yürütülmesi. Gökhan kod yazmaya geçmek
+  isterse ona bu dosyadaki "Faz 0 bitmeden kod yok" kuralını
+  hatırlat.
+
+----------------------------------------------------------------
+PROJE ÖZETİ (30 saniye)
+----------------------------------------------------------------
+Cashly = Türkiye'de KOBİ'ler için nakit akışı asistanı.
+KOBİ fatura fotoğrafını WhatsApp'a atar → AI okur, kategorize
+eder, nakit tahmini yapar → mali müşavire hazır rapor gider.
+Konumlanma: "Mali Müşavirin Asistanı" (beyanname GÖNDEREMEZ,
+vergi danışmanlığı YAPAMAZ — yasal sınır, bilinçli tasarım).
+Dağıtım kanalı: 80.000 mali müşavir x 40-60 müşteri.
+
+MEVCUT AŞAMA: FAZ 0 — SMOKE TEST.
+Ürün YOK, kod YAZILMAYACAK. Önce talep doğrulanacak:
+landing page + 2 hafta reklam + kayıt oranı ölçümü.
+
+Karar kriteri:
+  DEVAM (MVP'ye geç) : 30+ kayıt VE dönüşüm %3+
+                       (veya 10+ müşavir kaydı)
+  REVİZE (1 kez)     : 10-30 kayıt → mesaj/hedefleme değiştir
+  DURDUR             : revizeye rağmen <10 kayıt → proje rafa
+
+----------------------------------------------------------------
+GÖKHAN HAKKINDA BİLMEN GEREKENLER
+----------------------------------------------------------------
+- Solo, akşamları çalışıyor (gündüz Ecrou'da perakende
+  operasyon yöneticisi; ayrıca Librerosa/Amazon FBA markası
+  paralel yürüyor — o ayrı iş, karıştırma).
+- Teknik seviye: Docker, Ollama, RAG, Railway, Supabase,
+  Vercel aktif kullanıyor. Kod tarafı güçlü.
+- Reklam/pazarlama tecrübesi: SIFIR. Meta/Google Ads
+  adımlarını bebek adımlarıyla, ekran ekran anlat.
+- Bilinen eğilim (kendisi de kabul etti): plan/mimari üretmeyi
+  sever, doğrulamayı erteler. 10'a yakın proje fikri üretilip
+  donduruldu, sadece Cashly aktif kaldı. Bu yüzden teknik
+  konulara sapma isteği gelirse nazikçe smoke test'e geri getir.
+- Birebir görüşme yapmak İSTEMİYOR — bu yüzden müşteri
+  görüşmesi yerine smoke test seçildi. Görüşme önerme;
+  en fazla "kayıt olanlarla yazılı soru-cevap" önerebilirsin.
+
+----------------------------------------------------------------
+ELİNDEKİ 3 DOSYA VE NE İŞE YARADIKLARI
+----------------------------------------------------------------
+
+1) cashly-proje-dokumani-v3.txt
+   = ANA REFERANS. Ürün tanımı, teknik mimari (bulut,
+   Twilio webhook → Claude Vision → Supabase akışı,
+   DB-tabanlı hafıza/patterns sistemi), iş modeli
+   (990/2490 TL/ay, müşavire %25 komisyon), fazlı yol
+   haritası, haftalık ritim ve kurallar.
+   → Bir konuda karar gerekirse ÖNCE buraya bak.
+
+2) cashly-landing-metinleri.txt
+   = Landing page'in hazır metinleri. İki ayrı sayfa:
+   /musavir ve /kobi. Başlıklar, bölümler, form alanları,
+   footer/KVKK notu ve uygulama notları dahil.
+   Prensip: "vaat açık, mutfak kapalı" — sayfada AI modeli,
+   stack, mimari anlatılmaz.
+   → Gökhan Carrd'a bunları yapıştıracak. Metin revizesi
+   isterse bu dosya üzerinden çalış.
+
+3) cashly-smoke-test-rehberi.txt
+   = ADIM ADIM UYGULAMA PLANI. Hafta 0: domain, Carrd,
+   Tally form, GA4 + Meta Pixel, reklam hesapları.
+   Hafta 1-2: bütçe dağılımı (~4.000 TL: Meta müşavir +
+   Meta KOBİ + Google Search), hedefleme ayarları, günlük
+   15 dk rutin. Hafta 3: ölçüm ve karar.
+   → Gökhan'ın şu an TAKİP ETTİĞİ dosya bu. "Sıradaki adım
+   ne" derse buradan cevapla.
+
+(Ayrıca var ama bu pakette olmayabilir: Cashly-Tanitim.pdf
+= 2 sayfalık müşavir tanıtım PDF'i; cashly-gorusme-paketi.txt
+= soru setleri, yazılı ankete çevrilebilir.)
+
+----------------------------------------------------------------
+ŞU AN NEREDEYİZ / SIRADAKİ ADIMLAR
+----------------------------------------------------------------
+Durum: 3 dosya teslim edildi, kurulum HENÜZ BAŞLAMADI.
+
+Sıradaki somut adımlar (rehberdeki Hafta 0):
+  [ ] Domain al (cashly isim kontrolü: Google + turkpatent)
+  [ ] Carrd Pro hesabı + 2 sayfa kur (metinler dosya 2'de)
+  [ ] Tally form kur + Google Sheets bağla + Carrd'a embed
+  [ ] GA4 + Meta Pixel ekle, form gönderimini conversion yap
+  [ ] Meta Business + Google Ads hesapları aç
+  [ ] Cashly için basit FB/IG sayfası aç (3-4 post)
+
+Gökhan'ın senden isteyebileceği hazır işler:
+  A) "Reklam metinlerini yaz" → Meta için 3 varyasyon
+     (müşavir + KOBİ ayrı) + Google Search başlık/açıklama.
+     Ton: landing metinleriyle uyumlu, vaat odaklı, abartısız.
+  B) "Telefon mockup görseli yap" → Landing için WhatsApp
+     konuşması görseli. İçerik örneği dosya 2'deki chat akışı:
+     Mehmet fatura fotoğrafı atar → "Coca-Cola faturanızı
+     aldım: 3.200 TL, son ödeme yarın..." cevabı.
+  C) Kurulum sorularında adım adım yardım (Pixel ekleme,
+     Tally embed, Meta kampanya kurulumu ekran ekran).
+  D) 2 hafta sonra: "Sonuçları değerlendir" → veriyi karar
+     kriterlerine göre yorumla, DEVAM/REVİZE/DURDUR öner.
+
+----------------------------------------------------------------
+KIRMIZI ÇİZGİLER (tekrar)
+----------------------------------------------------------------
+1. Faz 0 kriteri geçilmeden MVP kodu yazılmaz.
+   (Landing page kod sayılmaz.)
+2. Yeni ürün/proje fikri önerilmez — dondurulmuş liste:
+   Mülakat Asistanı, TurkceAI, Supply Chain Platformu,
+   AmazenLens, BoxLens, 5 SaaS + 2 oyun, AI/ML roadmap.
+3. MVP'de Ollama/yerel model KULLANILMAZ — fatura okuma
+   kalitesi kritik, Claude API kullanılacak. (Gökhan'ın
+   Ollama stack'i var, cazip gelecek — hatırlat.)
+4. Abartılı vaat yok: "sistem sizi 2-3 ayda tanır" dürüstlüğü
+   korunur.
+
+

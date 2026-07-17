@@ -1,0 +1,35 @@
+<svg viewBox="0 0 1080 1080" width="1080" height="1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ttl desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="ttl">Cashly mali müşavir reklam görseli</title>
+  <desc id="desc">Belge peşinde koşmayı bırakın başlıklı, WhatsApp sohbet mockup'lı Cashly erken erişim reklamı</desc>
+
+  <rect width="1080" height="1080" fill="#f4f8f6"/>
+
+  <text x="80" y="112" font-size="48" font-weight="800" letter-spacing="-1">
+    <tspan fill="#0b2230">Cash</tspan><tspan fill="#0e7c5a">ly</tspan>
+  </text>
+  <text x="1000" y="108" text-anchor="end" font-size="26" font-weight="600" fill="#47606d">cashly.fit</text>
+
+  <text x="80" y="252" font-size="72" font-weight="800" letter-spacing="-1.5" fill="#0b2230">Belge peşinde</text>
+  <text x="80" y="338" font-size="72" font-weight="800" letter-spacing="-1.5" fill="#0b2230">koşmayı bırakın.</text>
+
+  <text x="80" y="408" font-size="31" font-weight="500" fill="#47606d">Müşteriniz fişi WhatsApp'a atar,</text>
+  <text x="80" y="450" font-size="31" font-weight="500" fill="#47606d">gerisini Cashly halleder.</text>
+
+  <rect x="80" y="500" width="920" height="380" rx="28" fill="#ffffff" stroke="#e3ebe8" stroke-width="2"/>
+
+  <circle cx="142" cy="562" r="27" fill="#0e7c5a"/>
+  <text x="142" y="572" text-anchor="middle" font-size="27" font-weight="700" fill="#ffffff">C</text>
+  <text x="185" y="554" font-size="29" font-weight="700" fill="#0b2230">Cashly</text>
+  <text x="185" y="582" font-size="20" font-weight="500" fill="#25d366">çevrimiçi</text>
+  <line x1="110" y1="606" x2="970" y2="606" stroke="#eef3f1" stroke-width="2"/>
+
+  <rect x="590" y="628" width="380" height="62" rx="16" fill="#d9fdd3"/>
+  <text x="612" y="667" font-size="26" font-weight="500" fill="#0b2230">📷 Fatura fotoğrafı</text>
+
+  <rect x="110" y="708" width="600" height="112" rx="16" fill="#eef3f1" stroke="#e3ebe8" stroke-width="1.5"/>
+  <text x="134" y="748" font-size="25" font-weight="500" fill="#0b2230">Faturanızı aldım: 3.200 ₺, KDV</text>
+  <text x="134" y="784" font-size="25" font-weight="500" fill="#0b2230">dahil. Kaydettim ✅</text>
+
+  <rect x="80" y="915" width="920" height="92" rx="20" fill="#0e7c5a"/>
+  <text x="540" y="972" text-anchor="middle" font-size="30" font-weight="700" fill="#ffffff">İlk 20 mali müşavire 3 ay ücretsiz pilot</text>
+</svg>
