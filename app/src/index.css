@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tablo başlıkları her tabloda aynı stili tekrarlıyordu. */
+.sutun-basligi {
+  @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+}

@@ -1,0 +1,116 @@
+import { Link } from 'react-router-dom'
+import { musteriler } from '../alan/ornekVeri'
+import { acikAlacakToplami, gecikmisAlacakToplami, nakitTahmini, sikismaUyarisi } from '../alan/tahmin'
+import { riskSinifi, riskSkoru, sinyalleriTopla } from '../alan/risk'
+import { tl } from '../alan/bicim'
+import { RiskRozeti } from '../bilesen/RiskRozeti'
+import { Kart, OlcuKarti } from '../bilesen/Kart'
+import type { Musteri, RiskSinifi } from '../alan/tipler'
+
+/** Bir KOBİ'nin genel sağlığı = en kötü carisinin sınıfı. Bir çürük elma tüm kasayı bozar. */
+function musteriSinifi(musteri: Musteri): RiskSinifi {
+  const skorlar = musteri.cariler.map((c) => riskSkoru(sinyalleriTopla(c, musteri.faturalar)))
+  return riskSinifi(Math.max(0, ...skorlar))
+}
+
+const siralama: Record<RiskSinifi, number> = { riskli: 0, izlemede: 1, saglikli: 2 }
+
+export function Panel() {
+  const satirlar = musteriler
+    .map((musteri) => {
+      const tahmin = nakitTahmini(musteri)
+      return {
+        musteri,
+        sinif: musteriSinifi(musteri),
+        acik: acikAlacakToplami(musteri),
+        gecikmis: gecikmisAlacakToplami(musteri),
+        sikisma: sikismaUyarisi(tahmin),
+      }
+    })
+    .sort((a, b) => siralama[a.sinif] - siralama[b.sinif] || b.gecikmis - a.gecikmis)
+
+  const toplamGecikmis = satirlar.reduce((top, s) => top + s.gecikmis, 0)
+  const sikisanlar = satirlar.filter((s) => s.sikisma !== null)
+
+  return (
+    <div className="mx-auto max-w-6xl px-6 py-8">
+      <header className="mb-6">
+        <h1 className="text-xl font-semibold text-slate-900">Müşteri portföyü</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          {musteriler.length} mükellef · risk sırasına göre dizildi
+        </p>
+      </header>
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <OlcuKarti
+          baslik="Portföydeki gecikmiş alacak"
+          deger={tl(toplamGecikmis)}
+          altBilgi="Vadesi geçmiş, hâlâ açık"
+          vurgu={toplamGecikmis > 0 ? 'kotu' : undefined}
+        />
+        <OlcuKarti
+          baslik="90 gün içinde sıkışacak"
+          deger={`${sikisanlar.length} mükellef`}
+          altBilgi={sikisanlar.length ? sikisanlar.map((s) => s.musteri.unvan.split(' ')[0]).join(', ') : 'Temiz'}
+          vurgu={sikisanlar.length ? 'kotu' : 'iyi'}
+        />
+        <OlcuKarti
+          baslik="Toplam açık alacak"
+          deger={tl(satirlar.reduce((top, s) => top + s.acik, 0))}
+          altBilgi="Tahsil edilmemiş fatura"
+        />
+      </div>
+
+      <Kart className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th className="sutun-basligi">Mükellef</th>
+                <th className="sutun-basligi">Durum</th>
+                <th className="sutun-basligi text-right">Kasa</th>
+                <th className="sutun-basligi text-right">Gecikmiş</th>
+                <th className="sutun-basligi text-right">Açık alacak</th>
+                <th className="sutun-basligi">Uyarı</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {satirlar.map(({ musteri, sinif, acik, gecikmis, sikisma }) => (
+                <tr key={musteri.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <Link
+                      to={`/mukellef/${musteri.id}`}
+                      className="font-medium text-slate-900 hover:text-teal-700"
+                    >
+                      {musteri.unvan}
+                    </Link>
+                    <div className="text-xs text-slate-500">{musteri.sektor}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <RiskRozeti sinif={sinif} />
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{tl(musteri.kasa)}</td>
+                  <td
+                    className={`px-4 py-3 text-right tabular-nums font-medium ${
+                      gecikmis > 0 ? 'text-red-600' : 'text-slate-400'
+                    }`}
+                  >
+                    {gecikmis > 0 ? tl(gecikmis) : '—'}
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{tl(acik)}</td>
+                  <td className="px-4 py-3 text-xs">
+                    {sikisma ? (
+                      <span className="text-red-600">{sikisma.gun}. günde kasa eksiye düşüyor</span>
+                    ) : (
+                      <span className="text-slate-400">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Kart>
+    </div>
+  )
+}
