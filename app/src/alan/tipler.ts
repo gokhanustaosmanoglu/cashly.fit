@@ -26,11 +26,38 @@ export interface Cari {
   kapanmisFaturaSayisi: number
 }
 
+/**
+ * Vadeli çek. TR KOBİ'sinde tahsilatın büyük kısmı çekle döner; faturayı modelleyip
+ * çeki modellemezsek müşavir paneli "bu bizim işimizi bilmiyor" diye okur.
+ *
+ * Fatura ile ilişkisi bilinçli olarak kurulmadı: sahada çek çoğu zaman birden fazla
+ * faturayı kapatır ya da avans olarak gelir. Portföyü ayrı akış saymak daha dürüst.
+ */
+export interface Cek {
+  id: string
+  cariId: string
+  tutar: number
+  /** Çekin üstündeki tarih -- nakit bu gün girer (ya da girmez). */
+  vadeTarihi: string
+  durum: 'portfoyde' | 'tahsil' | 'karsiliksiz'
+}
+
+/** Aylık mı, üç ayda bir mi çıkıyor. Geçici vergi üç aylık ve kasayı en çok o sarsıyor. */
+export type GiderDonemi = 'aylik' | 'ucAylik'
+
 export interface SabitGider {
   ad: string
   tutar: number
   /** Ayın kaçında çıkıyor. Maaş 5'i, SGK 23'ü gibi. */
   ayinGunu: number
+  donem: GiderDonemi
+  /**
+   * Yalnızca üç aylık kalemler için: hangi aylarda çıkıyor (1-12).
+   * Geçici vergi beyan ayları şubat/mayıs/ağustos/kasım kabul edildi.
+   */
+  aylar?: number[]
+  /** Vergi kalemi mi, işletme gideri mi. Müşavir ekranı bunları ayrı gruplar. */
+  vergiMi?: boolean
 }
 
 export interface Musteri {
@@ -40,6 +67,8 @@ export interface Musteri {
   kasa: number
   cariler: Cari[]
   faturalar: Fatura[]
+  /** Portföydeki vadeli çekler. Faturadan ayrı bir tahsilat akışı. */
+  cekler: Cek[]
   sabitGiderler: SabitGider[]
   /** Geçmiş aylardan gelen ortalama nakit girişi -- tahminin taban çizgisi. */
   aylikOrtalamaTahsilat: number

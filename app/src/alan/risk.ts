@@ -41,21 +41,34 @@ export function sinyalleriTopla(cari: Cari, faturalar: Fatura[]): RiskSinyalleri
 }
 
 /**
- * ⚠️ BURASI SENİN YAZACAĞIN YER — bilinçli olarak kaba bıraktım.
+ * ⚠️ BURASI SENİN YAZACAĞIN YER — hâlâ boş, ve artık ekranda görünüyor.
  *
- * Şu an sadece "en uzun gecikme" bakıyor; tutarı, geçmiş davranışı ve geçmiş
- * derinliğini tamamen görmezden geliyor. Yani 50 gün geciken 10.000 TL'lik fatura
- * ile 50 gün geciken 600.000 TL'lik faturayı aynı kırmızıya boyuyor. Müşavire
- * gösterdiğinde ilk yiyeceğin eleştiri bu olur.
+ * KANIT (panelde şu an duran hâli):
+ *   Berrak Kimya  -> "Riskli",   ama sıkışma uyarısı YOK, kasa 605.000 TL rahat
+ *   Nar Reklam    -> "İzlemede", ama 60. günde kasası eksiye düşüyor
  *
- * Verilmesi gereken kararlar (Ecrou'daki tahsilat tecrüben burada benden değerli):
- *   1. Tutar mı gecikme mi ağır basmalı? 600 bin TL 10 gün mü, 40 bin TL 60 gün mü daha acil?
- *   2. Geçmişte hep geç ödeyen ama sonunda ödeyen cari "riskli" mi, yoksa "normal müşteri" mi?
- *      (TR'de vade zaten kâğıt üstünde; 15 gün gecikme sektör normali sayılabilir)
- *   3. kapanmisFaturaSayisi düşükse ne yapmalı — temkinli davranıp yukarı mı çekmeli,
- *      yoksa "veri yok, karışma" deyip nötr mü bırakmalı?
+ * Yani kasası bitene "izlemede", bitmeyene "riskli" diyoruz. Sebebi aşağıdaki
+ * tek satır: sadece `enUzunGecikmeGun`e bakıyor. Berrak'ın belediye faturası 52 gün
+ * gecikmiş (skor yüksek) ama firma rahat; Nar'ın gecikmesi küçük ama nakit eriyor.
+ *
+ * Bir mali müşavir bu iki satırı yan yana görürse panele olan güveni biter --
+ * çünkü onun işi tam olarak "önce kimi arayacağım"a karar vermek.
+ *
+ * VERİLMESİ GEREKEN KARARLAR (Ecrou'daki tahsilat tecrüben burada benden değerli):
+ *   1. Tutar mı gecikme mi ağır basmalı?
+ *      600 bin TL 10 gün gecikme mi daha acil, 40 bin TL 60 gün mü?
+ *      İpucu: tutarı logaritmik ölçekle (log10) düşünmek uç değerleri ezmeni önler.
+ *   2. Geçmişte hep geç ödeyen ama SONUNDA ödeyen cari "riskli" mi, "normal müşteri" mi?
+ *      TR'de vade kâğıt üstünde; 15 gün gecikme sektör normali sayılabilir.
+ *      Eşiği nereye koyacağına sen karar ver -- ben tahmin edersem yanlış olur.
+ *   3. kapanmisFaturaSayisi düşükse (geçmiş veri az) ne yapmalı?
+ *      (a) temkinli davran, skoru yukarı çek  (b) "veri yok" deyip nötr bırak
+ *      İkisi de savunulabilir; (a) yanlış alarm üretir, (b) yeni cariyi gözden kaçırır.
  *
  * Dönüş: 0-100 arası skor. Yüksek = daha acil.
+ * Eşikler `riskSinifi`'nde: >=60 riskli, >=25 izlemede.
+ *
+ * Yazdıktan sonra `npm run dev` ile panele bak: Berrak ile Nar'ın yeri değişmeli.
  */
 export function riskSkoru(s: RiskSinyalleri): number {
   // TODO(gökhan): gerçek ağırlıklandırmayı yaz. Aşağısı sadece ekran boş kalmasın diye.

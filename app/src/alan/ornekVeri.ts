@@ -3,7 +3,19 @@ import type { Musteri } from './tipler'
 /**
  * Demo verisi. Gerçek Logo/Paraşüt export'u bağlanana kadar ekranı besleyen set.
  * Rakamlar 5-30 kişilik TR KOBİ ölçeğine göre seçildi: aylık ciro 1-6 mn TL bandı,
- * vadeler 30/45/60 gün, maaş ayın 5'i, SGK 23'ü, KDV 26'sı.
+ * vadeler 30/45/60 gün.
+ *
+ * ⚠️ VERGİ TAKVİMİ — MÜŞAVİRE DOĞRULAT
+ * Aşağıdaki `ayinGunu` değerleri makul varsayımlar, mevzuat teyidi DEĞİL.
+ * Beyan/ödeme günleri son yıllarda birkaç kez değişti ve ben güncel hâlini
+ * doğrulamadım. İlk müşavir görüşmesinde bu tabloyu aç ve sor -- hem hatayı
+ * düzeltirsin hem de ona uzman rolü vermiş olursun. Şu an kullanılan varsayımlar:
+ *   maaş 5'i · geçici vergi 17'si (şubat/mayıs/ağustos/kasım) · SGK 23'ü ·
+ *   muhtasar 26'sı · KDV 26'sı
+ *
+ * Çek kullanımı sektöre göre bilinçli olarak farklılaştırıldı:
+ *   tekstil/mobilya = ağır çek · gıda dağıtım = hızlı devir, az çek ·
+ *   yan sanayi = kurumsal müşteri, havale · ajans & kamu satışı = çek yok
  */
 export const musteriler: Musteri[] = [
   {
@@ -26,11 +38,21 @@ export const musteriler: Musteri[] = [
       { id: 'dt-f5', cariId: 'dt-4', tutar: 156_000, kesimTarihi: '2026-06-25', vadeTarihi: '2026-07-25', tahsilTarihi: null },
       { id: 'dt-f6', cariId: 'dt-2', tutar: 221_000, kesimTarihi: '2026-05-10', vadeTarihi: '2026-06-09', tahsilTarihi: '2026-06-14' },
     ],
+    // Tekstilde tahsilatın belkemiği çek. Moda Zinciri hem geç ödüyor hem uzun vadeli çek veriyor.
+    cekler: [
+      { id: 'dt-c1', cariId: 'dt-1', tutar: 340_000, vadeTarihi: '2026-08-10', durum: 'portfoyde' },
+      { id: 'dt-c2', cariId: 'dt-1', tutar: 295_000, vadeTarihi: '2026-09-15', durum: 'portfoyde' },
+      { id: 'dt-c3', cariId: 'dt-2', tutar: 180_000, vadeTarihi: '2026-08-28', durum: 'portfoyde' },
+      { id: 'dt-c4', cariId: 'dt-3', tutar: 225_000, vadeTarihi: '2026-07-30', durum: 'portfoyde' },
+      { id: 'dt-c5', cariId: 'dt-2', tutar: 140_000, vadeTarihi: '2026-06-20', durum: 'tahsil' },
+    ],
     sabitGiderler: [
-      { ad: 'Maaş (22 kişi)', tutar: 1_078_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 312_000, ayinGunu: 23 },
-      { ad: 'Kira (atölye + depo)', tutar: 145_000, ayinGunu: 1 },
-      { ad: 'KDV', tutar: 168_000, ayinGunu: 26 },
+      { ad: 'Maaş (22 kişi)', tutar: 1_078_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Kira (atölye + depo)', tutar: 145_000, ayinGunu: 1, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 312_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 164_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 168_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 385_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
   {
@@ -50,12 +72,19 @@ export const musteriler: Musteri[] = [
       { id: 'ok-f3', cariId: 'ok-3', tutar: 410_000, kesimTarihi: '2026-07-10', vadeTarihi: '2026-08-24', tahsilTarihi: null },
       { id: 'ok-f4', cariId: 'ok-1', tutar: 655_000, kesimTarihi: '2026-06-01', vadeTarihi: '2026-07-01', tahsilTarihi: '2026-07-06' },
     ],
+    // Gıdada devir hızlı, vade kısa: çek az ve küçük tutarlı.
+    cekler: [
+      { id: 'ok-c1', cariId: 'ok-2', tutar: 120_000, vadeTarihi: '2026-08-05', durum: 'portfoyde' },
+      { id: 'ok-c2', cariId: 'ok-3', tutar: 95_000, vadeTarihi: '2026-08-20', durum: 'portfoyde' },
+    ],
     sabitGiderler: [
-      { ad: 'Maaş (14 kişi)', tutar: 686_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 198_000, ayinGunu: 23 },
-      { ad: 'Araç filosu + yakıt', tutar: 240_000, ayinGunu: 10 },
-      { ad: 'Depo kirası', tutar: 190_000, ayinGunu: 1 },
-      { ad: 'KDV', tutar: 275_000, ayinGunu: 26 },
+      { ad: 'Maaş (14 kişi)', tutar: 686_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Araç filosu + yakıt', tutar: 240_000, ayinGunu: 10, donem: 'aylik' },
+      { ad: 'Depo kirası', tutar: 190_000, ayinGunu: 1, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 198_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 104_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 275_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 520_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
   {
@@ -75,12 +104,21 @@ export const musteriler: Musteri[] = [
       { id: 'am-f3', cariId: 'am-2', tutar: 285_000, kesimTarihi: '2026-05-15', vadeTarihi: '2026-06-29', tahsilTarihi: null },
       { id: 'am-f4', cariId: 'am-3', tutar: 138_000, kesimTarihi: '2026-07-08', vadeTarihi: '2026-08-07', tahsilTarihi: null },
     ],
+    // İnşaat cephesi çekle ödüyor ve bir tanesi karşılıksız çıktı -- panelin
+    // "riskli" etiketini somutlaştıran asıl olay bu.
+    cekler: [
+      { id: 'am-c1', cariId: 'am-2', tutar: 260_000, vadeTarihi: '2026-06-30', durum: 'karsiliksiz' },
+      { id: 'am-c2', cariId: 'am-2', tutar: 315_000, vadeTarihi: '2026-09-05', durum: 'portfoyde' },
+      { id: 'am-c3', cariId: 'am-1', tutar: 190_000, vadeTarihi: '2026-08-18', durum: 'portfoyde' },
+    ],
     sabitGiderler: [
-      { ad: 'Maaş (16 kişi)', tutar: 784_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 226_000, ayinGunu: 23 },
-      { ad: 'Atölye kirası', tutar: 120_000, ayinGunu: 1 },
-      { ad: 'Kredi taksiti', tutar: 195_000, ayinGunu: 15 },
-      { ad: 'KDV', tutar: 98_000, ayinGunu: 26 },
+      { ad: 'Maaş (16 kişi)', tutar: 784_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Atölye kirası', tutar: 120_000, ayinGunu: 1, donem: 'aylik' },
+      { ad: 'Kredi taksiti', tutar: 195_000, ayinGunu: 15, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 226_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 119_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 98_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 180_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
   {
@@ -99,11 +137,17 @@ export const musteriler: Musteri[] = [
       { id: 'km-f2', cariId: 'km-2', tutar: 620_000, kesimTarihi: '2026-07-12', vadeTarihi: '2026-08-11', tahsilTarihi: null },
       { id: 'km-f3', cariId: 'km-3', tutar: 175_000, kesimTarihi: '2026-06-20', vadeTarihi: '2026-07-20', tahsilTarihi: null },
     ],
+    // Kurumsal müşteri havaleyle öder; çek sadece küçük bayide.
+    cekler: [
+      { id: 'km-c1', cariId: 'km-3', tutar: 130_000, vadeTarihi: '2026-08-25', durum: 'portfoyde' },
+    ],
     sabitGiderler: [
-      { ad: 'Maaş (19 kişi)', tutar: 931_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 268_000, ayinGunu: 23 },
-      { ad: 'Enerji (üretim)', tutar: 310_000, ayinGunu: 12 },
-      { ad: 'KDV', tutar: 224_000, ayinGunu: 26 },
+      { ad: 'Maaş (19 kişi)', tutar: 931_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Enerji (üretim)', tutar: 310_000, ayinGunu: 12, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 268_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 141_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 224_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 610_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
   {
@@ -122,11 +166,15 @@ export const musteriler: Musteri[] = [
       { id: 'nr-f2', cariId: 'nr-2', tutar: 96_000, kesimTarihi: '2026-05-12', vadeTarihi: '2026-06-11', tahsilTarihi: null },
       { id: 'nr-f3', cariId: 'nr-3', tutar: 240_000, kesimTarihi: '2026-07-14', vadeTarihi: '2026-08-13', tahsilTarihi: null },
     ],
+    // Hizmet faturası çekle ödenmez; portföy boş. Ekranın bu durumu da taşıması lazım.
+    cekler: [],
     sabitGiderler: [
-      { ad: 'Maaş (9 kişi)', tutar: 441_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 127_000, ayinGunu: 23 },
-      { ad: 'Ofis kirası', tutar: 85_000, ayinGunu: 1 },
-      { ad: 'KDV', tutar: 58_000, ayinGunu: 26 },
+      { ad: 'Maaş (9 kişi)', tutar: 441_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Ofis kirası', tutar: 85_000, ayinGunu: 1, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 127_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 67_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 58_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 95_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
   {
@@ -146,11 +194,17 @@ export const musteriler: Musteri[] = [
       { id: 'bk-f3', cariId: 'bk-2', tutar: 142_000, kesimTarihi: '2026-07-09', vadeTarihi: '2026-08-08', tahsilTarihi: null },
       { id: 'bk-f4', cariId: 'bk-1', tutar: 210_000, kesimTarihi: '2026-07-16', vadeTarihi: '2026-08-30', tahsilTarihi: null },
     ],
+    // Kamu ve hastane çek vermez, geç öder. Çek sadece özel sektör tarafında.
+    cekler: [
+      { id: 'bk-c1', cariId: 'bk-2', tutar: 165_000, vadeTarihi: '2026-08-12', durum: 'portfoyde' },
+    ],
     sabitGiderler: [
-      { ad: 'Maaş (11 kişi)', tutar: 539_000, ayinGunu: 5 },
-      { ad: 'SGK primi', tutar: 156_000, ayinGunu: 23 },
-      { ad: 'Depo + üretim kirası', tutar: 130_000, ayinGunu: 1 },
-      { ad: 'KDV', tutar: 132_000, ayinGunu: 26 },
+      { ad: 'Maaş (11 kişi)', tutar: 539_000, ayinGunu: 5, donem: 'aylik' },
+      { ad: 'Depo + üretim kirası', tutar: 130_000, ayinGunu: 1, donem: 'aylik' },
+      { ad: 'SGK primi', tutar: 156_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'Muhtasar (stopaj)', tutar: 82_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 132_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'Geçici vergi', tutar: 245_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
 ]
