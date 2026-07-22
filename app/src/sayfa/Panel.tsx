@@ -66,12 +66,17 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
           baslik="Henüz mükellef eklemediniz"
           aciklama="Portföyünüze ilk mükellefi ekleyin; nakit akışı ve alacak riski otomatik hesaplanacak."
           eylem={
-            <Link
-              to="/?demo=1"
-              className="inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-600"
-            >
-              Örnek portföyü gör
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/mukellef/yeni"
+                className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-600"
+              >
+                + Mükellef ekle
+              </Link>
+              <a href="/?demo=1" className="text-sm text-slate-600 hover:underline">
+                Önce örnek portföye bak
+              </a>
+            </div>
           }
         />
       </div>
@@ -80,12 +85,22 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
-      <header className="mb-6">
-        <h1 className="text-xl font-semibold text-slate-900">Müşteri portföyü</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {musteriler.length} mükellef · risk sırasına göre dizildi
-          {demoModuMu() && ' · örnek veri'}
-        </p>
+      <header className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">Müşteri portföyü</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {musteriler.length} mükellef · risk sırasına göre dizildi
+            {demoModuMu() && ' · örnek veri'}
+          </p>
+        </div>
+        {!demoModuMu() && (
+          <Link
+            to="/mukellef/yeni"
+            className="shrink-0 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-teal-600"
+          >
+            + Mükellef ekle
+          </Link>
+        )}
       </header>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">

@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { Panel } from './sayfa/Panel'
 import { MukellefDetay } from './sayfa/MukellefDetay'
+import { MukellefEkle } from './sayfa/MukellefEkle'
 import { Giris } from './sayfa/Giris'
 import { Yukleniyor } from './bilesen/Durum'
 import { basHarfler, cikisYap, oturumAdi, useOturum } from './veri/oturum'
@@ -68,6 +69,8 @@ export default function App() {
         <UstBar ad={oturumAdi(oturum)} demo={demo} />
         <Routes>
           <Route path="/" element={<Panel />} />
+          {/* Statik yol dinamikten önce: /mukellef/yeni, :id olarak eşleşmesin. */}
+          <Route path="/mukellef/yeni" element={<MukellefEkle />} />
           <Route path="/mukellef/:id" element={<MukellefDetay />} />
         </Routes>
       </div>
