@@ -68,6 +68,10 @@ export interface Musteri {
   id: string
   unvan: string
   sektor: string
+  /** VKN (10 hane) veya TCKN (11 hane). Zorunlu değil -- sonradan girilebilir. */
+  vkn: string | null
+  /** +90XXXXXXXXXX. Faz 2'de Telegram/WhatsApp daveti buraya gidecek. */
+  telefon: string | null
   kasa: number
   cariler: Cari[]
   faturalar: Fatura[]

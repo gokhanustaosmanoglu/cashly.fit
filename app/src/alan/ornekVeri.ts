@@ -25,6 +25,8 @@ export const musteriler: Musteri[] = [
     id: 'demir-tekstil',
     unvan: 'Demir Tekstil San. ve Tic. Ltd. Şti.',
     sektor: 'Tekstil / konfeksiyon',
+    vkn: '4820916357',
+    telefon: '+905321140067',
     kasa: 385_000,
     aylikOrtalamaTahsilat: 2_100_000,
     cariler: [
@@ -62,6 +64,8 @@ export const musteriler: Musteri[] = [
     id: 'oz-kardesler',
     unvan: 'Öz Kardeşler Gıda Dağıtım Ltd. Şti.',
     sektor: 'Gıda toptan dağıtım',
+    vkn: '6113472085',
+    telefon: '+905339820114',
     kasa: 940_000,
     aylikOrtalamaTahsilat: 3_400_000,
     cariler: [
@@ -94,6 +98,8 @@ export const musteriler: Musteri[] = [
     id: 'anadolu-mobilya',
     unvan: 'Anadolu Mobilya İmalat Tic. Ltd.',
     sektor: 'Mobilya imalat',
+    vkn: '2905618374',
+    telefon: '+905428871290',
     kasa: 92_000,
     aylikOrtalamaTahsilat: 1_250_000,
     cariler: [
@@ -128,6 +134,8 @@ export const musteriler: Musteri[] = [
     id: 'kaya-metal',
     unvan: 'Kaya Metal İşleme San. Ltd. Şti.',
     sektor: 'Metal işleme / yan sanayi',
+    vkn: '7361029485',
+    telefon: '+905317762043',
     kasa: 1_240_000,
     aylikOrtalamaTahsilat: 2_800_000,
     cariler: [
@@ -157,6 +165,8 @@ export const musteriler: Musteri[] = [
     id: 'nar-reklam',
     unvan: 'Nar Reklam ve Prodüksiyon Ltd.',
     sektor: 'Ajans / hizmet',
+    vkn: '5028194736',
+    telefon: '+905445519802',
     kasa: 168_000,
     aylikOrtalamaTahsilat: 720_000,
     cariler: [
@@ -184,6 +194,8 @@ export const musteriler: Musteri[] = [
     id: 'berrak-kimya',
     unvan: 'Berrak Kimya Tic. Ltd. Şti.',
     sektor: 'Temizlik kimyasalları',
+    vkn: '3947150628',
+    telefon: '+905366034471',
     kasa: 605_000,
     aylikOrtalamaTahsilat: 1_650_000,
     cariler: [

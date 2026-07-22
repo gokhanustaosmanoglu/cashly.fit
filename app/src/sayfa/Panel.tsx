@@ -11,8 +11,11 @@ import { tl } from '../alan/bicim'
 import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
 import { Bos, Hata, Yukleniyor } from '../bilesen/Durum'
+import { SatirMenusu } from '../bilesen/SatirMenusu'
 import { useMukellefler } from '../veri/useMukellefler'
 import { demoModuMu } from '../veri/mukellefler'
+import { mukellefArsivle, mukellefKaliciSil } from '../veri/mukellefYaz'
+import { useNavigate } from 'react-router-dom'
 import type { Musteri, RiskSinifi } from '../alan/tipler'
 
 const siralama: Record<RiskSinifi, number> = { riskli: 0, izlemede: 1, saglikli: 2 }
@@ -40,6 +43,55 @@ export function Panel() {
 }
 
 function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
+  const git = useNavigate()
+  const demo = demoModuMu()
+
+  /**
+   * Arşivleme ve silme sonrası sayfayı yeniliyoruz.
+   *
+   * Yerel state'i elle güncellemek daha "akıllı" görünürdü ama listeyi gerçekten
+   * veritabanının söylediğiyle uyumlu tutmanın en dürüst yolu bu. Optimistik
+   * güncelleme, işlem sunucuda başarısız olduğunda ekranın yalan söylemesine
+   * yol açar -- mali veride kabul edilemez.
+   */
+  async function yenile() {
+    window.location.reload()
+  }
+
+  /** Demo veri gerçek değil; yıkıcı eylemler orada anlamsız ama menü görünür kalmalı. */
+  function demoUyarisi(): boolean {
+    if (!demo) return false
+    alert('Bu örnek portföy. Değişiklik yapmak için giriş yapıp kendi mükelleflerinizi ekleyin.')
+    return true
+  }
+
+  async function arsivle(m: Musteri) {
+    if (demoUyarisi()) return
+    if (!confirm(`"${m.unvan}" arşivlenecek.\n\nKayıtlar silinmez, sadece listeden çıkar. Arşivden geri alabilirsiniz.`)) return
+    try {
+      await mukellefArsivle(m.id)
+      await yenile()
+    } catch (e) {
+      alert((e as Error).message)
+    }
+  }
+
+  async function kaliciSil(m: Musteri) {
+    if (demoUyarisi()) return
+    const onay = prompt(
+      `"${m.unvan}" ve ona bağlı TÜM cariler, faturalar, çekler ve giderler kalıcı olarak silinecek.\n\n` +
+        `Bu işlem geri alınamaz. Devam etmek için mükellefin ünvanını yazın:`,
+    )
+    if (onay === null) return
+    if (onay.trim() !== m.unvan.trim()) return alert('Ünvan eşleşmedi, silme iptal edildi.')
+    try {
+      await mukellefKaliciSil(m.id)
+      await yenile()
+    } catch (e) {
+      alert((e as Error).message)
+    }
+  }
+
   const satirlar = musteriler
     .map((musteri) => {
       const tahmin = nakitTahmini(musteri)
@@ -135,6 +187,7 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
                 <th className="sutun-basligi text-right">Gecikmiş</th>
                 <th className="sutun-basligi text-right">Açık alacak</th>
                 <th className="sutun-basligi">Uyarı</th>
+                <th className="sutun-basligi w-12"><span className="sr-only">İşlemler</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -168,6 +221,21 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
                     ) : (
                       <span className="text-slate-400">—</span>
                     )}
+                  </td>
+                  <td className="px-2 py-3">
+                    <SatirMenusu
+                      etiket={`${musteri.unvan} işlemleri`}
+                      eylemler={[
+                        { etiket: 'Aç', calistir: () => git(`/mukellef/${musteri.id}`) },
+                        {
+                          etiket: 'Düzenle',
+                          calistir: () =>
+                            demoUyarisi() || git(`/mukellef/${musteri.id}/duzenle`),
+                        },
+                        { etiket: 'Arşivle', calistir: () => arsivle(musteri), ayirici: true },
+                        { etiket: 'Kalıcı sil', calistir: () => kaliciSil(musteri), yikici: true },
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}

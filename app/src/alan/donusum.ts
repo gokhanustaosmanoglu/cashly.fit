@@ -58,6 +58,8 @@ export interface MukellefSatiri {
   id: string
   unvan: string
   sektor: string
+  vkn: string | null
+  telefon: string | null
   kasa: string | number
   aylik_ortalama_tahsilat: string | number
   cari: CariSatiri[] | null
@@ -115,6 +117,8 @@ export function musteriyeCevir(s: MukellefSatiri): Musteri {
     id: s.id,
     unvan: s.unvan,
     sektor: s.sektor,
+    vkn: s.vkn,
+    telefon: s.telefon,
     kasa: sayi(s.kasa),
     aylikOrtalamaTahsilat: sayi(s.aylik_ortalama_tahsilat),
     cariler: (s.cari ?? []).map(cariyeCevir),

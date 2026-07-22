@@ -16,7 +16,7 @@ import { musteriler as demoMusteriler } from '../alan/ornekVeri'
  */
 
 const ALANLAR = `
-  id, unvan, sektor, kasa, aylik_ortalama_tahsilat,
+  id, unvan, sektor, vkn, telefon, kasa, aylik_ortalama_tahsilat,
   cari ( id, unvan, ortalama_gecikme_gun, kapanmis_fatura_sayisi ),
   fatura ( id, cari_id, tutar, kesim_tarihi, vade_tarihi, tahsil_tarihi ),
   cek ( id, cari_id, tutar, vade_tarihi, durum ),

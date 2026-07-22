@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Kart } from '../bilesen/Kart'
-import { mukellefEkle, telefonNormalize, vknGecerliMi } from '../veri/mukellefYaz'
+import { Hata, Yukleniyor } from '../bilesen/Durum'
+import { useMukellef } from '../veri/useMukellefler'
+import { mukellefEkle, mukellefGuncelle, telefonNormalize, vknGecerliMi } from '../veri/mukellefYaz'
 
 /**
- * Yeni mükellef formu.
+ * Mükellef formu -- ekleme ve düzenleme aynı bileşen.
  *
  * Yalnızca `unvan` zorunlu. Gerisi sonradan doldurulabilir -- müşavir bir
  * mükellefi eklerken elinde her zaman VKN'si olmuyor, formu zorlaştırmak
@@ -14,10 +16,55 @@ import { mukellefEkle, telefonNormalize, vknGecerliMi } from '../veri/mukellefYa
 const BOS = { unvan: '', sektor: '', vkn: '', telefon: '', kasa: '', tahsilat: '' }
 
 export function MukellefEkle() {
+  return <MukellefFormu />
+}
+
+export function MukellefDuzenle() {
+  const { id } = useParams()
+  const { veri, hata, yukleniyor } = useMukellef(id)
+
+  if (yukleniyor) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-8">
+        <Yukleniyor satir={3} />
+      </div>
+    )
+  }
+  if (hata || !veri) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-8">
+        <Hata mesaj={hata ?? 'Mükellef bulunamadı.'} />
+      </div>
+    )
+  }
+
+  return (
+    <MukellefFormu
+      duzenlenenId={veri.id}
+      baslangic={{
+        unvan: veri.unvan,
+        sektor: veri.sektor,
+        vkn: veri.vkn ?? '',
+        telefon: veri.telefon ?? '',
+        kasa: String(veri.kasa || ''),
+        tahsilat: String(veri.aylikOrtalamaTahsilat || ''),
+      }}
+    />
+  )
+}
+
+function MukellefFormu({
+  duzenlenenId,
+  baslangic = BOS,
+}: {
+  duzenlenenId?: string
+  baslangic?: typeof BOS
+}) {
   const git = useNavigate()
-  const [form, setForm] = useState(BOS)
+  const [form, setForm] = useState(baslangic)
   const [hata, setHata] = useState<string | null>(null)
   const [kaydediliyor, setKaydediliyor] = useState(false)
+  const duzenleme = Boolean(duzenlenenId)
 
   function alan(ad: keyof typeof BOS) {
     return {
@@ -35,16 +82,22 @@ export function MukellefEkle() {
     if (!vknGecerliMi(form.vkn)) return setHata('VKN 10, TCKN 11 haneli olmalı. Boş da bırakabilirsiniz.')
 
     setKaydediliyor(true)
+    const alanlar = {
+      unvan: form.unvan,
+      sektor: form.sektor,
+      vkn: form.vkn,
+      telefon: form.telefon,
+      kasa: Number(form.kasa) || 0,
+      aylikOrtalamaTahsilat: Number(form.tahsilat) || 0,
+    }
+
     try {
-      const id = await mukellefEkle({
-        unvan: form.unvan,
-        sektor: form.sektor,
-        vkn: form.vkn,
-        telefon: form.telefon,
-        kasa: Number(form.kasa) || 0,
-        aylikOrtalamaTahsilat: Number(form.tahsilat) || 0,
-      })
-      git(`/mukellef/${id}`)
+      if (duzenlenenId) {
+        await mukellefGuncelle(duzenlenenId, alanlar)
+        git(`/mukellef/${duzenlenenId}`)
+      } else {
+        git(`/mukellef/${await mukellefEkle(alanlar)}`)
+      }
     } catch (e) {
       setHata((e as Error).message)
       setKaydediliyor(false)
@@ -61,7 +114,9 @@ export function MukellefEkle() {
         ← Portföye dön
       </Link>
 
-      <h1 className="mt-3 mb-6 text-xl font-semibold text-slate-900">Yeni mükellef</h1>
+      <h1 className="mt-3 mb-6 text-xl font-semibold text-slate-900">
+        {duzenleme ? 'Mükellefi düzenle' : 'Yeni mükellef'}
+      </h1>
 
       <Kart>
         <form onSubmit={kaydet} className="space-y-4">
@@ -142,7 +197,7 @@ export function MukellefEkle() {
               disabled={kaydediliyor}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60"
             >
-              {kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}
+              {kaydediliyor ? 'Kaydediliyor…' : duzenleme ? 'Değişiklikleri kaydet' : 'Kaydet'}
             </button>
             <Link to="/" className="text-sm text-slate-600 hover:underline">
               Vazgeç
