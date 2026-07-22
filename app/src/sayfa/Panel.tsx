@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
-import { musteriler } from '../alan/ornekVeri'
 import { acikAlacakToplami, gecikmisAlacakToplami, nakitTahmini, sikismaUyarisi } from '../alan/tahmin'
 import { riskSinifi, riskSkoru, sinyalleriTopla } from '../alan/risk'
 import { tl } from '../alan/bicim'
 import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
+import { Bos, Hata, Yukleniyor } from '../bilesen/Durum'
+import { useMukellefler } from '../veri/useMukellefler'
+import { demoModuMu } from '../veri/mukellefler'
 import type { Musteri, RiskSinifi } from '../alan/tipler'
 
 /** Bir KOBİ'nin genel sağlığı = en kötü carisinin sınıfı. Bir çürük elma tüm kasayı bozar. */
@@ -16,6 +18,28 @@ function musteriSinifi(musteri: Musteri): RiskSinifi {
 const siralama: Record<RiskSinifi, number> = { riskli: 0, izlemede: 1, saglikli: 2 }
 
 export function Panel() {
+  const { veri, hata, yukleniyor } = useMukellefler()
+
+  if (yukleniyor) {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <Yukleniyor satir={4} />
+      </div>
+    )
+  }
+
+  if (hata) {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <Hata mesaj={hata} />
+      </div>
+    )
+  }
+
+  return <PanelIcerik musteriler={veri ?? []} />
+}
+
+function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
   const satirlar = musteriler
     .map((musteri) => {
       const tahmin = nakitTahmini(musteri)
@@ -32,12 +56,35 @@ export function Panel() {
   const toplamGecikmis = satirlar.reduce((top, s) => top + s.gecikmis, 0)
   const sikisanlar = satirlar.filter((s) => s.sikisma !== null)
 
+  if (!musteriler.length) {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <header className="mb-6">
+          <h1 className="text-xl font-semibold text-slate-900">Müşteri portföyü</h1>
+        </header>
+        <Bos
+          baslik="Henüz mükellef eklemediniz"
+          aciklama="Portföyünüze ilk mükellefi ekleyin; nakit akışı ve alacak riski otomatik hesaplanacak."
+          eylem={
+            <Link
+              to="/?demo=1"
+              className="inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-600"
+            >
+              Örnek portföyü gör
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
       <header className="mb-6">
         <h1 className="text-xl font-semibold text-slate-900">Müşteri portföyü</h1>
         <p className="mt-1 text-sm text-slate-600">
           {musteriler.length} mükellef · risk sırasına göre dizildi
+          {demoModuMu() && ' · örnek veri'}
         </p>
       </header>
 

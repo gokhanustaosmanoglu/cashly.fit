@@ -48,7 +48,11 @@ export type GiderDonemi = 'aylik' | 'ucAylik'
 export interface SabitGider {
   ad: string
   tutar: number
-  /** Ayın kaçında çıkıyor. Maaş 5'i, SGK 23'ü gibi. */
+  /**
+   * Ayın kaçında çıkıyor. **31 = ayın son günü** (ay uzunluğu değişir, SGK primi böyle).
+   * Doğrulanmış takvim: muhtasar 26 · KDV 28 · SGK ödeme ayın sonu · geçici vergi 17.
+   * Maaş günü (5) yasal değil, işletme pratiği -- mükellefe göre değişir.
+   */
   ayinGunu: number
   donem: GiderDonemi
   /**

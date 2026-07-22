@@ -126,6 +126,16 @@ Bu MVP, paneli **satılabilir bir ürüne** çeviriyor: müşavir giriş yapar, 
 
 ### Grup C — Veri girişi
 
+#### US-009a: Cari listesi ve arama
+**Açıklama:** Müşavir olarak mükellefin carileri arasında hızlıca aradığımı bulmak istiyorum — bazı mükellefin 10 carisi var, bazısının 200.
+
+**Kabul kriterleri:**
+- [ ] Mükellef detayında cari listesi, risk sırasına göre dizili
+- [ ] Üstte arama kutusu: ünvana göre anlık filtreleme
+- [ ] Cari sayısı 20'den azsa arama kutusu **gizli** (gereksiz gürültü yapmıyor)
+- [ ] 200 cari ile liste takılmadan kayıyor (sayfalama yok, düz liste)
+- [ ] Tarayıcıda doğrulandı
+
 #### US-009: Elle cari ve fatura girişi
 **Açıklama:** Müşavir olarak hızlıca birkaç fatura girip motoru çalışır görmek istiyorum.
 
@@ -192,11 +202,13 @@ Bu MVP, paneli **satılabilir bir ürüne** çeviriyor: müşavir giriş yapar, 
 - [ ] Tarayıcıda doğrulandı
 
 #### US-015: PDF rapor
-**Açıklama:** Müşavir olarak mükellefe gönderebileceğim tek sayfalık özet istiyorum.
+**Açıklama:** Müşavir olarak hem kendi arşivime alacağım hem mükellefe gönderebileceğim tek sayfalık özet istiyorum.
 
 **Kabul kriterleri:**
 - [ ] Mükellef detayında "PDF indir" butonu
 - [ ] Rapor içeriği: kasa, açık alacak, gecikmiş alacak, ilk 5 riskli cari, 30/60/90 tahmin, sıkışma uyarısı
+- [ ] **Tek şablon, iki kullanım:** dil mükellefin anlayacağı seviyede, detay müşavirin işine yarayacak kadar. Ayrı "iç" ve "dış" sürüm YOK
+- [ ] Muhasebe jargonu ve kısaltma kullanılmıyor (cari, vade gibi mükellefin bildiği terimler serbest)
 - [ ] Türkçe karakterler doğru gömülüyor (ş, ğ, ı, İ)
 - [ ] Rapor üstünde müşavir adı ve tarih var
 - [ ] Tarayıcıda doğrulandı
@@ -288,10 +300,33 @@ Bunlar **bilinçli olarak** MVP'de yok:
 
 ---
 
-## 9. Açık Sorular
+## 9. Kapanan Sorular (2026-07-22)
 
-1. **Vergi takvimi doğru mu?** `ornekVeri.ts`'teki günler (maaş 5 · geçici vergi 17 · SGK 23 · muhtasar 26 · KDV 26) varsayım, mevzuat teyidi değil. İlk müşavir görüşmesinde sorulacak.
-2. **Excel formatı hangi programdan?** Luca mı Zirve mi Logo mu? Sütun eşleme ekranı genel çözüm ama en çok kullanılan için hazır şablon konulabilir.
-3. **Mükellef kaç cari ile çalışıyor?** Ortalama 10 mu 200 mü? Arayüz tasarımı buna göre değişir (liste mi arama mı).
-4. **Pilot fiyat ne zaman devreye girer?** 3 ay ücretsiz sonrası 990/2.490 TL mi, yoksa müşavire portföy paketi mi? Portföy paketi operasyon yükünü düşürür.
-5. **Rapor kime gidiyor?** Müşavir mükellefe mi yolluyor, kendi arşivine mi alıyor? İçerik ve ton buna göre değişir.
+**1. Vergi takvimi — ÇÖZÜLDÜ, doğrulandı.** İki hata bulundu ve düzeltildi:
+
+| Kalem | Eski (yanlış) | Doğru | Not |
+|---|---|---|---|
+| KDV | 26 | **28** | Beyan ve ödeme aynı gün |
+| SGK primi ödeme | 23 | **ayın son günü** | 26'sı beyan (MPHB), ödeme ay sonu — ikisi karışmıştı |
+| Muhtasar + prim | 26 | 26 ✅ | Doğruymuş |
+| Geçici vergi | 17, şubat/mayıs/ağustos/kasım | 17 ✅ | Doğruymuş |
+| Maaş | 5 | 5 ✅ | Yasal değil, işletme pratiği |
+
+⚠️ GİB bu süreleri sirkülerle sık sık uzatıyor (örn. 2026 nisan dönemi MPHB 26 Mayıs → 3 Haziran). Takvim doğru ama belirli bir ay için kesin değil. Gerçek veriye geçince sirküler takibi gerekebilir — MVP kapsamında değil.
+
+**2. Excel formatı — genel çözüm, şablon yok.** Hangi programdan geleceği belirsiz (Luca/Zirve/Logo/elle hazırlanmış). Bu yüzden US-011'deki **sütun eşleme ekranı zorunlu**, hazır şablon opsiyonel. Pilot müşavirlerden gelen ilk 3-5 dosya görüldükten sonra en sık formata "tek tıkla eşle" kısayolu eklenir.
+
+**3. Cari sayısı 10-200 — hem liste hem arama.** Alt sınır liste, üst sınır arama gerektiriyor. Karar: **tek ekran, üstte arama kutusu, altta liste.** 20'den az cari varsa arama kutusu görünmez (gereksiz gürültü). Sayfalama yerine sanal kaydırma değil — 200 satır düz listede sorunsuz.
+
+**4. Fiyat — 1 ay ücretsiz, sonra 990 TL.** 3 ay yerine 1 ay: "korkutmayalım" değil, tam tersi — kısa deneme kararı hızlandırır, 3 ay beklerken müşavir unutur. 2.490 TL'lik ikinci kademe MVP'de yok, tek fiyat var. Portföy paketi fikri Faz 2'ye ertelendi.
+> ⚠️ MVP'de **tahsilat yok** (US listesinde ödeme hikâyesi bulunmuyor). Pilot dönem ücretsiz işliyor; iyzico/PayTR entegrasyonu ilk ödeme günü gelmeden önce ayrı iş olarak planlanmalı.
+
+**5. Rapor — tek şablon, iki kullanım.** Aynı PDF hem müşavirin arşivine hem mükellefe gidiyor. Bu yüzden dil **mükellefin anlayacağı** seviyede olmalı (müşavire özel kısaltma/jargon yok) ama müşavirin işine yarayacak detayı da taşımalı. Tek şablonla başla, ayrışma ihtiyacı doğarsa böl.
+
+---
+
+## 10. Kalan Açık Sorular
+
+1. Pilot müşavirlerin gerçek Excel dosyaları görülmeden sütun eşleme ekranının yeterliliği bilinemez — ilk 3 pilotta izlenecek.
+2. 990 TL'nin enflasyon karşısında ne zaman revize edileceği (ANALIZ #8: TL fiyat endeksleme şart).
+3. Mükellef kendi verisini görmek isterse ne olacak? MVP'de mükellef arayüzü yok — talep gelirse Faz 2 kapsamı büyür.

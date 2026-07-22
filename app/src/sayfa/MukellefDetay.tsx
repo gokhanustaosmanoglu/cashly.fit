@@ -8,28 +8,42 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { musteriBul } from '../alan/ornekVeri'
 import { nakitTahmini, acikAlacakToplami, gecikmisAlacakToplami, sikismaUyarisi } from '../alan/tahmin'
 import { riskGerekcesi, riskSinifi, riskSkoru, sinyalleriTopla } from '../alan/risk'
 import { gunFarki, tarih, tl, tlKisa, vadesiGectiMi } from '../alan/bicim'
 import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
+import { Hata, Yukleniyor } from '../bilesen/Durum'
+import { useMukellef } from '../veri/useMukellefler'
+import type { Musteri } from '../alan/tipler'
 
 export function MukellefDetay() {
   const { id } = useParams()
-  const musteri = id ? musteriBul(id) : undefined
+  const { veri, hata, yukleniyor } = useMukellef(id)
 
-  if (!musteri) {
+  if (yukleniyor) {
+    return (
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <Yukleniyor satir={5} />
+      </div>
+    )
+  }
+
+  if (hata || !veri) {
     return (
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-slate-600">Mükellef bulunamadı.</p>
-        <Link to="/" className="mt-2 inline-block text-sm text-teal-700 hover:underline">
+        <Hata mesaj={hata ?? 'Mükellef bulunamadı.'} />
+        <Link to="/" className="mt-3 inline-block text-sm text-teal-700 hover:underline">
           ← Portföye dön
         </Link>
       </div>
     )
   }
 
+  return <DetayIcerik musteri={veri} />
+}
+
+function DetayIcerik({ musteri }: { musteri: Musteri }) {
   const tahmin = nakitTahmini(musteri)
   const sikisma = sikismaUyarisi(tahmin)
 

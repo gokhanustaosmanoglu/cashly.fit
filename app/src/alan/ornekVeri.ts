@@ -5,13 +5,16 @@ import type { Musteri } from './tipler'
  * Rakamlar 5-30 kişilik TR KOBİ ölçeğine göre seçildi: aylık ciro 1-6 mn TL bandı,
  * vadeler 30/45/60 gün.
  *
- * ⚠️ VERGİ TAKVİMİ — MÜŞAVİRE DOĞRULAT
- * Aşağıdaki `ayinGunu` değerleri makul varsayımlar, mevzuat teyidi DEĞİL.
- * Beyan/ödeme günleri son yıllarda birkaç kez değişti ve ben güncel hâlini
- * doğrulamadım. İlk müşavir görüşmesinde bu tabloyu aç ve sor -- hem hatayı
- * düzeltirsin hem de ona uzman rolü vermiş olursun. Şu an kullanılan varsayımlar:
- *   maaş 5'i · geçici vergi 17'si (şubat/mayıs/ağustos/kasım) · SGK 23'ü ·
- *   muhtasar 26'sı · KDV 26'sı
+ * VERGİ TAKVİMİ (2026-07-22'de kaynaktan doğrulandı):
+ *   geçici vergi  17'si, üç ayda bir -- şubat/mayıs/ağustos/kasım
+ *   muhtasar+prim 26'sı (MPHB beyan ve ödeme aynı gün)
+ *   KDV           28'i (beyan ve ödeme aynı gün)
+ *   SGK primi     ayın SON günü -- modelde 31 bu anlama geliyor
+ *   maaş           5'i -- yasal değil, işletme pratiği; mükellefe göre değişir
+ *
+ * ⚠️ GİB beyan/ödeme sürelerini sık sık sirkülerle uzatıyor (örn. 2026 nisan
+ * dönemi MPHB 26 Mayıs'tan 3 Haziran'a kaydı). Yani takvim doğru ama o ay
+ * için kesin değil. Gerçek veriye geçince sirküler takibi gerekebilir.
  *
  * Çek kullanımı sektöre göre bilinçli olarak farklılaştırıldı:
  *   tekstil/mobilya = ağır çek · gıda dağıtım = hızlı devir, az çek ·
@@ -49,9 +52,9 @@ export const musteriler: Musteri[] = [
     sabitGiderler: [
       { ad: 'Maaş (22 kişi)', tutar: 1_078_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Kira (atölye + depo)', tutar: 145_000, ayinGunu: 1, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 312_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 312_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 164_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 168_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 168_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 385_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
@@ -81,9 +84,9 @@ export const musteriler: Musteri[] = [
       { ad: 'Maaş (14 kişi)', tutar: 686_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Araç filosu + yakıt', tutar: 240_000, ayinGunu: 10, donem: 'aylik' },
       { ad: 'Depo kirası', tutar: 190_000, ayinGunu: 1, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 198_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 198_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 104_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 275_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 275_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 520_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
@@ -115,9 +118,9 @@ export const musteriler: Musteri[] = [
       { ad: 'Maaş (16 kişi)', tutar: 784_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Atölye kirası', tutar: 120_000, ayinGunu: 1, donem: 'aylik' },
       { ad: 'Kredi taksiti', tutar: 195_000, ayinGunu: 15, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 226_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 226_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 119_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 98_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 98_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 180_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
@@ -144,9 +147,9 @@ export const musteriler: Musteri[] = [
     sabitGiderler: [
       { ad: 'Maaş (19 kişi)', tutar: 931_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Enerji (üretim)', tutar: 310_000, ayinGunu: 12, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 268_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 268_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 141_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 224_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 224_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 610_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
@@ -171,9 +174,9 @@ export const musteriler: Musteri[] = [
     sabitGiderler: [
       { ad: 'Maaş (9 kişi)', tutar: 441_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Ofis kirası', tutar: 85_000, ayinGunu: 1, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 127_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 127_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 67_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 58_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 58_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 95_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
@@ -201,9 +204,9 @@ export const musteriler: Musteri[] = [
     sabitGiderler: [
       { ad: 'Maaş (11 kişi)', tutar: 539_000, ayinGunu: 5, donem: 'aylik' },
       { ad: 'Depo + üretim kirası', tutar: 130_000, ayinGunu: 1, donem: 'aylik' },
-      { ad: 'SGK primi', tutar: 156_000, ayinGunu: 23, donem: 'aylik', vergiMi: true },
+      { ad: 'SGK primi', tutar: 156_000, ayinGunu: 31, donem: 'aylik', vergiMi: true },
       { ad: 'Muhtasar (stopaj)', tutar: 82_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
-      { ad: 'KDV', tutar: 132_000, ayinGunu: 26, donem: 'aylik', vergiMi: true },
+      { ad: 'KDV', tutar: 132_000, ayinGunu: 28, donem: 'aylik', vergiMi: true },
       { ad: 'Geçici vergi', tutar: 245_000, ayinGunu: 17, donem: 'ucAylik', aylar: [2, 5, 8, 11], vergiMi: true },
     ],
   },
