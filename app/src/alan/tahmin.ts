@@ -1,6 +1,6 @@
-import type { Musteri, TahminNoktasi } from './tipler'
+import type { Musteri, RiskSinifi, TahminNoktasi } from './tipler'
 import { BUGUN, gunFarki } from './bicim'
-import { riskSkoru, sinyalleriTopla } from './risk'
+import { riskSinifi, riskSkoru, sinyalleriTopla } from './risk'
 
 /**
  * 30/60/90 gün nakit tahmini.
@@ -67,7 +67,7 @@ export function nakitTahmini(musteri: Musteri): TahminNoktasi[] {
       const tahsilGunu = beklenenTahsilGunu(fatura.vadeTarihi, cari.ortalamaGecikmeGun)
       if (tahsilGunu > ufuk) continue
 
-      const skor = riskSkoru(sinyalleriTopla(cari, musteri.faturalar))
+      const skor = riskSkoru(sinyalleriTopla(cari, musteri.faturalar, musteri.cekler))
       if (skor >= 60) supheliGelen += fatura.tutar
       else kesinGelen += fatura.tutar
     }
@@ -95,6 +95,57 @@ export function nakitTahmini(musteri: Musteri): TahminNoktasi[] {
 /** Kasanın eksiye düştüğü ilk ufuk -- müşavirin panelde ilk göreceği uyarı. */
 export function sikismaUyarisi(tahmin: TahminNoktasi[]): TahminNoktasi | null {
   return tahmin.find((t) => t.beklenen < 0) ?? null
+}
+
+/**
+ * Mükellefin genel durumu.
+ *
+ * Burası bir hatanın düzeltmesi. Önceden mükellefin rozeti sadece "en kötü
+ * carisinin sınıfı"ydı -- yani yalnızca TAHSİLAT riskine bakıyordu. Panelde şu
+ * saçmalığı üretiyordu:
+ *
+ *   Berrak Kimya -> "Riskli",   kasa 605.000 TL, sıkışma yok
+ *   Nar Reklam   -> "İzlemede", 60. günde kasa eksiye düşüyor
+ *
+ * İkisi de doğruydu ama yanlış soruyu cevaplıyordu. Berrak'ın belediye müşterisi
+ * gerçekten kötü ödeyici (51 gün gecikmiş, geçmişi de öyle) -- tahsilat riski
+ * yüksek. Nar'ın müşterileri o kadar kötü değil, ama Nar'ın KENDİ nakdi bitiyor.
+ *
+ * Bunlar iki ayrı risk: biri "param gelmeyecek", öteki "param yetmeyecek".
+ * Müşavir rozete bakınca ikisini birden soruyor. O yüzden rozet artık ikisinin
+ * de en kötüsünü gösteriyor.
+ *
+ * Eşik: 60 gün içinde sıkışma = riskli, 90 gün içinde = izlemede.
+ * Gerekçe: 60 gün, müşavirin müdahale edebileceği en kısa süre (tahsilat
+ * hızlandır, gider ertele, kredi ayarla). 90 gün uyarı bölgesi.
+ */
+export function mukellefSinifi(musteri: Musteri): RiskSinifi {
+  const alacakSkoru = Math.max(
+    0,
+    ...musteri.cariler.map((c) => riskSkoru(sinyalleriTopla(c, musteri.faturalar, musteri.cekler))),
+  )
+  const alacakSinifi = riskSinifi(alacakSkoru)
+
+  const sikisma = sikismaUyarisi(nakitTahmini(musteri))
+  const nakitSinifi: RiskSinifi =
+    sikisma === null ? 'saglikli' : sikisma.gun <= 60 ? 'riskli' : 'izlemede'
+
+  const agirlik: Record<RiskSinifi, number> = { saglikli: 0, izlemede: 1, riskli: 2 }
+  return agirlik[alacakSinifi] >= agirlik[nakitSinifi] ? alacakSinifi : nakitSinifi
+}
+
+/** Rozetin yanında gösterilecek tek kelimelik sebep: neden bu renk? */
+export function sinifSebebi(musteri: Musteri): string {
+  const sikisma = sikismaUyarisi(nakitTahmini(musteri))
+  const alacakSkoru = Math.max(
+    0,
+    ...musteri.cariler.map((c) => riskSkoru(sinyalleriTopla(c, musteri.faturalar, musteri.cekler))),
+  )
+
+  if (sikisma && alacakSkoru >= 60) return 'tahsilat + nakit'
+  if (sikisma) return 'nakit'
+  if (alacakSkoru >= 25) return 'tahsilat'
+  return ''
 }
 
 export function acikAlacakToplami(musteri: Musteri): number {

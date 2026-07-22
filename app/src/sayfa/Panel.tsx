@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom'
-import { acikAlacakToplami, gecikmisAlacakToplami, nakitTahmini, sikismaUyarisi } from '../alan/tahmin'
-import { riskSinifi, riskSkoru, sinyalleriTopla } from '../alan/risk'
+import {
+  acikAlacakToplami,
+  gecikmisAlacakToplami,
+  mukellefSinifi,
+  nakitTahmini,
+  sikismaUyarisi,
+  sinifSebebi,
+} from '../alan/tahmin'
 import { tl } from '../alan/bicim'
 import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
@@ -8,12 +14,6 @@ import { Bos, Hata, Yukleniyor } from '../bilesen/Durum'
 import { useMukellefler } from '../veri/useMukellefler'
 import { demoModuMu } from '../veri/mukellefler'
 import type { Musteri, RiskSinifi } from '../alan/tipler'
-
-/** Bir KOBİ'nin genel sağlığı = en kötü carisinin sınıfı. Bir çürük elma tüm kasayı bozar. */
-function musteriSinifi(musteri: Musteri): RiskSinifi {
-  const skorlar = musteri.cariler.map((c) => riskSkoru(sinyalleriTopla(c, musteri.faturalar)))
-  return riskSinifi(Math.max(0, ...skorlar))
-}
 
 const siralama: Record<RiskSinifi, number> = { riskli: 0, izlemede: 1, saglikli: 2 }
 
@@ -45,7 +45,8 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
       const tahmin = nakitTahmini(musteri)
       return {
         musteri,
-        sinif: musteriSinifi(musteri),
+        sinif: mukellefSinifi(musteri),
+        sebep: sinifSebebi(musteri),
         acik: acikAlacakToplami(musteri),
         gecikmis: gecikmisAlacakToplami(musteri),
         sikisma: sikismaUyarisi(tahmin),
@@ -137,7 +138,7 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {satirlar.map(({ musteri, sinif, acik, gecikmis, sikisma }) => (
+              {satirlar.map(({ musteri, sinif, sebep, acik, gecikmis, sikisma }) => (
                 <tr key={musteri.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <Link
@@ -150,6 +151,7 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
                   </td>
                   <td className="px-4 py-3">
                     <RiskRozeti sinif={sinif} />
+                    {sebep && <div className="mt-0.5 text-[11px] text-slate-500">{sebep}</div>}
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums text-slate-700">{tl(musteri.kasa)}</td>
                   <td

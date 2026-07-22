@@ -60,7 +60,7 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
 
   const cariler = musteri.cariler
     .map((cari) => {
-      const sinyaller = sinyalleriTopla(cari, musteri.faturalar)
+      const sinyaller = sinyalleriTopla(cari, musteri.faturalar, musteri.cekler)
       const skor = riskSkoru(sinyaller)
       return { cari, sinyaller, skor, sinif: riskSinifi(skor) }
     })
