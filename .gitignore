@@ -16,6 +16,12 @@ venv/
 __pycache__/
 *.pyc
 
+# === Supabase ===
+# .temp: CLI'nin yerel önbelleği (proje ref'i, pooler adresi, sürüm bilgileri).
+# Makineye özel, paylaşılmaz. migrations/ ise commit EDİLİR -- şema geçmişi orada.
+supabase/.temp/
+supabase/.branches/
+
 # === İşletim sistemi ===
 Thumbs.db
 desktop.ini
