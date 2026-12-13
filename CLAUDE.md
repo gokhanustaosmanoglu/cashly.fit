@@ -1,78 +1,102 @@
-# KOBİ Cashflow SaaS — Claude Proje Hafızası
+# Cashly — Claude Proje Hafızası
 
-> Geçici kod adı: **kobi-cashflow** (ürün adı Faz 0 sonrası netleşecek).
-> Aday isimler: Akış / Cashly / NakitAI.
+> Güncel durum, sıradaki işler ve deploy ayrıntıları için önce `DEVAM-NOTU.md` dosyasını oku.
+> Bu dosya kalıcı çerçeveyi tutar; son güncelleme 2026-12-13.
 
-## Proje Özeti
-Türkiye'deki 5-30 çalışanlı KOBİ'lere yönelik AI destekli **nakit akışı + alacak takibi SaaS**.
-Banka ekstresi + (ileride) e-fatura verisinden nakit tahmini, geciken alacak risk skoru,
-haftalık otomatik finansal özet, basit "ne yapmalıyım" AI önerisi.
+## Ürün
 
-**Hedef müşteri (ICP):** Muhasebecisi olan ama CFO'su olmayan 5-30 kişilik Türk KOBİ'si.
+**Cashly**, mali müşavirin portföy panelidir. Her mükellef için cari bazında alacak risk skoru ve
+vergi/maaş günlerini içeren 90 günlük kasa tahmini üretir, portföyü "kim önce sıkışacak" diye sıralar.
+
+- **Kim öder:** mali müşavir (SMMM). Mükellef sayısına göre kademeli abonelik.
+- **Kim kullanır:** müşavir ve bürosu. Mükellef (KOBİ) doğrudan kullanıcı değil.
+- **Tek cümle:** "Portföyünüzde önümüzdeki ay kim sıkışacak?"
+
+Haziran 2026'daki ilk fikir KOBİ'ye doğrudan satıştı; Aralık 2026'da müşavir paneline döndü.
+Eski belgelerde (ANALIZ.md, CONTEXT.md, `/musavir` ve `/kobi` sayfaları) KOBİ odaklı dil görürsen eskidir.
 
 ## Founder
-Gökhan — full-stack developer (AmazenLens canlı SaaS kurucusu), perakende ops yöneticisi (Ecrou),
-teknik background (Docker/Supabase/API). Solo founder, maliyet duyarlı.
-Şirket: Türk şahıs şirketi + Wyoming LLC (kuruluyor).
+
+Gökhan — full-stack developer (AmazenLens kurucusu), perakende ops yöneticisi. Solo founder, maliyet duyarlı.
+Şirket: Türk şahıs şirketi + Wyoming LLC. Çatı marka: Akordo Labs.
 
 ## Ne YAPMAZ (bilinçli sınırlar)
-- Ödeme işlemez · Kredi vermez (BDDK/ödeme kuruluşu lisans riskinden kaçınma)
-- Muhasebe yazılımı değil · Banka API'si yok (henüz)
 
-## Tech Stack (planlanan)
+- Muhasebe programı değil; Luca/Zirve/Paraşüt'ün yerine geçmez, üstüne oturur.
+- Evrak toplama, fiş/fatura OCR yok (Mihsap, MüşavirPilot, DocPack'in alanı).
+- Ödeme işlemez, kredi vermez, faktoring aracılığı yapmaz (lisans riski).
+- Banka API'si, GİB/e-fatura entegrasyonu yok. Veri elle ya da Excel/CSV ile girer.
+- Kendi çek istihbaratını üretmez.
+
+## Tech Stack (gerçek)
+
 | Katman | Teknoloji |
 |--------|-----------|
-| Frontend | React (Lovable/Cursor ile) |
-| Backend/DB | Supabase (PostgreSQL + Auth + Storage) |
-| AI | Claude API (kategori + özet + tahmin) |
-| Mail | Resend |
-| Hosting | Vercel |
-| Tahsilat (TL) | **iyzico / PayTR / Param** (Stripe DEĞİL — bkz. ANALIZ #2) |
-| Maliyet | ~50$/ay |
+| Panel | Vite + React 19 + TypeScript + Tailwind v4 + Recharts + react-router 7 (`app/`) |
+| DB + Auth | Supabase: Postgres + RLS, Google OAuth + e-posta bağlantısı |
+| Panel hosting | Cloudflare Workers, statik (`app.cashly.fit`) |
+| Ana sayfa | Statik HTML, Vercel (`cashly.fit`, kaynak `landing/`) |
+| DNS + e-posta yönlendirme | Cloudflare |
+| Lint | oxlint. Test runner yok. |
+| Tahsilat | Henüz yok. Plan: Stripe (LLC üzerinden), sonra iyzico/PayTR |
 
-## Fiyatlandırma
-- **Başlangıç:** 990 TL/ay (3 kullanıcı, 1 hesap)
-- **Büyüme:** 2.490 TL/ay (10 kullanıcı, 5 hesap, WhatsApp)
-- İlk hedef: 30 ödeme yapan müşteri (~30K TL/ay)
-- ⚠️ Enflasyon: yıllık revizyon / USD endeksleme gerekli (ANALIZ #8)
+## Kod düzeni (`app/src/`)
 
-## Faz Planı
-- **Faz 0 (bu hafta):** 10 KOBİ görüşmesi + rakip taraması (Paraşüt dahil!)
-- **Faz 1 (8 hafta):** MVP — ekstre import (2-3 banka), AI kategori, 30/60/90 tahmin (bant), alacak risk, haftalık mail
-- **Faz 2 (4 ay):** 30 müşteri — muhasebeci partner programı (%25 komisyon), LinkedIn içerik
-  - **Akıllı Belge Okuma v1** (eski "BELGEM" fikri, artık Cashly özelliği): fatura/sözleşme yükle → DSPy ile vade/tutar/gecikme faizi çıkar → **alacak risk + tahmin motorunu besle.** RAG GEREKMEZ (tek belgeden alan çıkarımı). Bkz. TEKNIK-MIMARI.md.
-- **Faz 3 (12 ay):** 300 müşteri + seed round, e-fatura (özel entegratör), Logo/Mikro CSV import
-  - **Akıllı Belge Okuma v2:** çok-belge soru-cevap ("bu müşteriyle hangi sözleşmede ne yazdık") → **Qdrant** vektör RAG (LightRAG/GraphRAG DEĞİL — CPU'da timeout, bkz. test 2026-06-29).
-- **Faz 4 (24 ay):** Cross-border modül + 1000 müşteri
+Türkçe adlandırma kullanılır.
 
-## ⚠️ Düzeltilmiş Varsayımlar / Riskler (detay: ANALIZ.md)
-| # | Konu | Düzeltme |
-|---|------|----------|
-| 1 | Rakip | Gerçek rakip **Paraşüt** (+ Logo İşbaşı, Mikro). Float/Pulse/Fiskl TR'de yok. |
-| 2 | Tahsilat | TR'den TL = **iyzico/PayTR**, Stripe değil. |
-| 3 | e-Fatura | GİB ücretsiz API vermez → **özel entegratör** (Foriba/Uyumsoft/Nilvera). |
-| 4 | Asıl iş | **Banka ekstre parsing** (her banka farklı format) — AI kategorizasyon değil. MVP'de 3-4 banka. |
-| 5 | WhatsApp | MVP'de yok (Meta onayı+BSP gerekir) → önce e-posta. |
-| 6 | Tahmin | Nokta değil **senaryo/aralık** sun (güven riski). |
-| 7 | KVKK | Finansal veri işliyorsun → KVKK kapsamında (aydınlatma+VERBİS). |
-| 8 | Fiyat | TL + enflasyon → endeksleme şart. |
+- `alan/` — saf alan mantığı (risk skoru, tahmin, biçim). React import etmez.
+- `veri/` — Supabase erişimi. `musavir_id` hiç gönderilmez; veritabanı `auth.uid()` ile doldurur.
+- `sayfa/`, `bilesen/` — ekranlar ve parçalar.
+- `?demo=1` → `alan/ornekVeri.ts` örnek seti, salt okunur, "bugün" 20 Temmuz 2026'ya sabit.
 
-## Önemli Notlar
-- **Muhasebeci kanalı** stratejinin kalbi: düşük CAC + güven transferi + düşük churn.
-- Konumlandırma sorusu: "Paraşüt'e karşı farkım ne?" → AI tahmin + alacak risk + otomatik özet.
-- Çalışma stili: önce çalışır sonra güzelleşir. Türkçe, direkt, pratik.
+Değişiklikten sonra `app/` içinde `npx tsc -b` ve `npm run lint` çalıştır.
 
-## Araştırma Bulguları (2026-06-28)
-- **Kapsam güncellendi:** GİB/banka API/Stripe YOK. Veri = Excel/CSV/muhasebeci export. İlk ay ücretsiz, sonra aylık.
-- **Kritik bulgu:** Float/Pulse/Dryrun da bankaya bağlanmıyor — muhasebe verisi üstüne oturuyor. "Bankasız" model = dünya liderlerinin modeli. ✅
-- **Konumlandırma:** Paraşüt'ün rakibi değil ÜSTÜ — "verini bağla, geleceğini+riskini gösterelim". TR'de gelecek-bakışlı AI+alacak risk boşluğu var (herkes geçmiş raporluyor).
-- **Fork hedefi:** `gabedossantos/cash-flow` (MIT, Next.js+Prisma, Monte Carlo senaryo hazır) = MVP iskeleti.
-- **AI:** Prophet (MVP) → statsforecast. Alacak riski: IBM Late Payment dataset (Kaggle) + arXiv 2511.03631 reçetesi (soğuk başlangıç).
-- ⚠️ **Lisans:** MIT/Apache=serbest; Firefly III=AGPL (SaaS'a kod katma!), Akaunting=GPL. Fikir çal, kod değil.
-- **Fiyat bandı:** global $29–50/ay; TR 490–990 TL/ay savunulabilir.
+## Fiyat (HİPOTEZ, doğrulanmadı)
+
+| Kademe | Mükellef | Aylık (+KDV) |
+|---|---|---|
+| Başlangıç | 15'e kadar | 990 TL |
+| Büro | 50'ye kadar | 2.490 TL |
+| Büyük büro | 150'ye kadar | 4.990 TL |
+
+İlk ay ücretsiz. Rakip bandı: müşavire satanlar 1.990–12.990 TL/ay. TL + enflasyon nedeniyle yıllık revizyon gerekir.
+
+## Rakipler (kendi sitelerinden, Aralık 2026)
+
+- **Müşavire satanlar:** Mihsap, MüşavirPilot, DocPack. Hepsi evrak/OCR. Nakit tahmini ve cari risk skoru yok.
+- **KOBİ'ye satanlar:** Finsay (90 gün tahmin var, risk skoru yok), Paraşüt (nakit raporu, geçmişe dönük), Fotofiş.
+- **Büro yönetimi:** Muhasebeofisim, Luca.
+- İzlenecek risk: Finsay'in müşavir paneli çıkarması, Mihsap'ın özellik eklemesi.
+
+## Doğrulanmamış varsayımlar
+
+1. **Müşavir, mükellefinin nakit içgörüsü için para öder.** Ürünün ana varsayımı; kanıt yok.
+2. Fiyat kademeleri.
+3. Vergi günlerinin nakit krizine yol açtığı (ölçen veri bulunamadı).
+
+**Kural:** 5 mali müşavir görüşmesi bitmeden yeni özellik yazılmaz.
+
+## Dikkat edilecekler
+
+- Haksız rekabet yönetmeliği müşavirin ücretsiz hizmet vermesini yasaklar; pazarlama dilinde
+  "mükellefinize bedava rapor" denmez. (Yönetmelik metni birinci elden okunmadı.)
+- KVKK: finansal veri işleniyor; aydınlatma metni `landing/gizlilik.html`. VERBİS durumu belirsiz.
+- Tahmin her zaman senaryo bandı olarak sunulur, tek sayı değil.
+- Lisans: MIT/Apache serbest; AGPL/GPL kod (Firefly III, Akaunting) projeye katılmaz.
+- Ana sayfada sahte referans, müşteri sayısı ya da uydurma puan kullanılmaz.
+
+## Yol haritası (öncelik sırasıyla)
+
+1. 5 müşavire demo linki + iki soru (bkz. DEVAM-NOTU.md).
+2. Cevaba göre biri: Excel/CSV içe aktarma · müşavirin kendi ücret alacağı takibi ·
+   tahsil edilmemiş alacağın KDV'si · tarihli uyarı kaydı.
+3. PDF rapor, Excel dışa aktarma.
+4. Tahsilat.
+5. Sonraki fazlar (akıllı belge okuma, e-fatura entegratörü, cross-border) ilk ödeyen müşterilerden önce konuşulmaz.
 
 ## Dosyalar
-- `CONTEXT.md` — yeni Claude oturumuna yapıştırılacak context belgesi
-- `ANALIZ.md` — tam eleştirel analiz + sahaya çıkmadan aksiyon listesi
-- `RAKIP-ARASTIRMA.md` — global/TR rakip benchmark + forklanabilir açık kaynak + AI motoru
-- `CLAUDE.md` — bu dosya (proje hafızası)
+
+- `DEVAM-NOTU.md` — güncel durum, deploy komutları, hesaplar, yarım işler
+- `tasks/prd-musavir-paneli-mvp.md` — MVP kullanıcı hikâyeleri
+- `supabase/migrations/` — şema ve RLS
+- `ANALIZ.md`, `RAKIP-ARASTIRMA.md`, `CONTEXT.md` — Haziran 2026 araştırması; KOBİ odaklı, tarihsel

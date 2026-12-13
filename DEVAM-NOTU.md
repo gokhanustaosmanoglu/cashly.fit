@@ -19,7 +19,7 @@ Mali müşavirin portföy paneli. Her mükellef için cari bazında alacak risk 
 - Wrangler yanlış hesaba bağlanırsa: tarayıcıda Cloudflare'den çıkıp Google ile gir, sonra `npx wrangler logout` + `npx wrangler login`.
 - A kaydı (ana sayfa, Vercel) bilerek "DNS only".
 - E-posta: `iletisim@cashly.fit` Cloudflare Email Routing ile Gmail'e yönleniyor (eskiden Namecheap yönlendirmesi).
-- SEO: canonical, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`, favicon ve `og.png` eklendi; eski `/musavir` ve `/kobi` sayfaları `noindex`. `www.cashly.fit` Vercel projesine bağlı. Google Search Console kaydı yapılmadı.
+- SEO: canonical, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`, favicon ve `og.png` eklendi; eski `/musavir` ve `/kobi` sayfaları `noindex`. `www.cashly.fit` Vercel projesine bağlı. Google Search Console: `cashly.fit` alan adı mülkü DNS TXT ile doğrulandı (TXT kaydını silme), sitemap gönderildi.
 - Yerel önizleme: `.claude/launch.json` içinde `cashly-app` (panel) ve `cashly-landing` (ana sayfa).
 
 ## 2026-12-13'te yapılanlar
@@ -68,6 +68,5 @@ Mali müşavirin portföy paneli. Her mükellef için cari bazında alacak risk 
 ## Dikkat
 
 - Haksız rekabet yönetmeliği müşavirin ücretsiz hizmet vermesini yasaklıyor; pazarlama dilinde "mükellefinize bedava rapor" denmemeli. Yönetmelik metni birinci elden okunmadı.
-- `CLAUDE.md` eski konumlandırmayı (KOBİ odaklı, 990/2.490, "Paraşüt geçmişe bakar") anlatıyor; güncellenmedi.
 - JS paketi 831 kB; Recharts ayrı chunk'a alınabilir, acil değil.
 - Bu makinede `claude` CLI yok; `npx -y @anthropic-ai/claude-code ...` ile çalışıyor.
