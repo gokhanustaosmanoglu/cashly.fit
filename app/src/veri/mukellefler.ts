@@ -46,6 +46,15 @@ export async function mukellefleriGetir(): Promise<Musteri[]> {
   return (data as unknown as MukellefSatiri[]).map(musteriyeCevir)
 }
 
+/**
+ * Uygulama içi adres. Demo modundaysa ?demo=1 ekler; yoksa bir mükellefe
+ * tıklanınca demo modu düşer ve örnek veri gerçek veritabanında aranır.
+ */
+export function yol(adres: string): string {
+  if (!demoModuMu()) return adres
+  return adres + (adres.includes('?') ? '&' : '?') + 'demo=1'
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export async function mukellefGetir(id: string): Promise<Musteri | null> {

@@ -5,13 +5,13 @@ import { MukellefDuzenle, MukellefEkle } from './sayfa/MukellefEkle'
 import { Giris } from './sayfa/Giris'
 import { Yukleniyor } from './bilesen/Durum'
 import { basHarfler, cikisYap, oturumAdi, useOturum } from './veri/oturum'
-import { demoModuMu } from './veri/mukellefler'
+import { demoModuMu, yol } from './veri/mukellefler'
 
 function UstBar({ ad, demo }: { ad: string; demo: boolean }) {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to={yol('/')} className="flex items-center gap-2">
           <span className="text-lg font-semibold tracking-tight text-teal-700">Cashly</span>
           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
             Müşavir paneli

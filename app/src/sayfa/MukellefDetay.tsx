@@ -16,7 +16,7 @@ import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
 import { Hata, Yukleniyor } from '../bilesen/Durum'
 import { useMukellef } from '../veri/useMukellefler'
-import { demoModuMu } from '../veri/mukellefler'
+import { demoModuMu, yol } from '../veri/mukellefler'
 import { bugunIso, cekDurumGuncelle, faturaTahsilEt } from '../veri/kayitYaz'
 import { VeriGirisi } from './VeriGirisi'
 import type { Cek, Musteri } from '../alan/tipler'
@@ -46,7 +46,7 @@ export function MukellefDetay() {
     return (
       <div className="mx-auto max-w-6xl px-6 py-12">
         <Hata mesaj={hata ?? 'Mükellef bulunamadı.'} />
-        <Link to="/" className="mt-3 inline-block text-sm text-teal-700 hover:underline">
+        <Link to={yol('/')} className="mt-3 inline-block text-sm text-teal-700 hover:underline">
           ← Portföye dön
         </Link>
       </div>
@@ -107,7 +107,7 @@ function DetayIcerik({ musteri, yenile }: { musteri: Musteri; yenile: () => void
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
-      <Link to="/" className="text-sm text-slate-500 hover:text-teal-700">
+      <Link to={yol('/')} className="text-sm text-slate-500 hover:text-teal-700">
         ← Portföy
       </Link>
 

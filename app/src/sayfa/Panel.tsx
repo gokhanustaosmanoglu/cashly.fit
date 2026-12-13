@@ -13,7 +13,7 @@ import { Kart, OlcuKarti } from '../bilesen/Kart'
 import { Bos, Hata, Yukleniyor } from '../bilesen/Durum'
 import { SatirMenusu } from '../bilesen/SatirMenusu'
 import { useMukellefler } from '../veri/useMukellefler'
-import { demoModuMu } from '../veri/mukellefler'
+import { demoModuMu, yol } from '../veri/mukellefler'
 import { mukellefArsivle, mukellefKaliciSil } from '../veri/mukellefYaz'
 import { useNavigate } from 'react-router-dom'
 import type { Musteri, RiskSinifi } from '../alan/tipler'
@@ -195,7 +195,7 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
                 <tr key={musteri.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <Link
-                      to={`/mukellef/${musteri.id}`}
+                      to={yol(`/mukellef/${musteri.id}`)}
                       className="font-medium text-slate-900 hover:text-teal-700"
                     >
                       {musteri.unvan}
@@ -226,7 +226,7 @@ function PanelIcerik({ musteriler }: { musteriler: Musteri[] }) {
                     <SatirMenusu
                       etiket={`${musteri.unvan} işlemleri`}
                       eylemler={[
-                        { etiket: 'Aç', calistir: () => git(`/mukellef/${musteri.id}`) },
+                        { etiket: 'Aç', calistir: () => git(yol(`/mukellef/${musteri.id}`)) },
                         {
                           etiket: 'Düzenle',
                           calistir: () =>
