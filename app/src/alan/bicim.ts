@@ -1,5 +1,18 @@
-/** Demo boyunca "bugün" sabit -- ekran her açılışta aynı görünsün diye. */
-export const BUGUN = new Date('2026-07-20T00:00:00')
+/**
+ * Demo modunda "bugün" sabit -- örnek veri o tarihe göre kurgulandı, ekran her
+ * açılışta aynı görünsün. Gerçek veride bugünün kendisi: yoksa gecikme günleri
+ * ve risk skoru Temmuz'a göre hesaplanır, hepsi yanlış çıkar.
+ */
+function demoModu(): boolean {
+  if (typeof window === 'undefined') return false
+  return new URLSearchParams(window.location.search).get('demo') === '1'
+}
+
+function gunBasi(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
+export const BUGUN = demoModu() ? new Date('2026-07-20T00:00:00') : gunBasi(new Date())
 
 const tlBicim = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
