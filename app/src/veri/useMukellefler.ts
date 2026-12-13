@@ -35,9 +35,14 @@ export function useMukellefler(): Durum<Musteri[]> {
   return { veri, hata, yukleniyor: veri === null && hata === null }
 }
 
-export function useMukellef(id: string | undefined): Durum<Musteri> {
+/**
+ * `yenile()` veriyi baştan çeker. Kayıt eklendikten sonra risk skoru ve tahmin
+ * yeni veriyle hesaplansın diye. Eski veri ekranda kalır, liste titremez.
+ */
+export function useMukellef(id: string | undefined): Durum<Musteri> & { yenile: () => void } {
   const [veri, setVeri] = useState<Musteri | null>(null)
   const [hata, setHata] = useState<string | null>(null)
+  const [surum, setSurum] = useState(0)
 
   useEffect(() => {
     if (!id) {
@@ -55,7 +60,12 @@ export function useMukellef(id: string | undefined): Durum<Musteri> {
     return () => {
       iptal = true
     }
-  }, [id])
+  }, [id, surum])
 
-  return { veri, hata, yukleniyor: veri === null && hata === null }
+  return {
+    veri,
+    hata,
+    yukleniyor: veri === null && hata === null,
+    yenile: () => setSurum((s) => s + 1),
+  }
 }

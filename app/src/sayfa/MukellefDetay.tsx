@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   Area,
@@ -15,11 +16,23 @@ import { RiskRozeti } from '../bilesen/RiskRozeti'
 import { Kart, OlcuKarti } from '../bilesen/Kart'
 import { Hata, Yukleniyor } from '../bilesen/Durum'
 import { useMukellef } from '../veri/useMukellefler'
-import type { Musteri } from '../alan/tipler'
+import { demoModuMu } from '../veri/mukellefler'
+import { bugunIso, cekDurumGuncelle, faturaTahsilEt } from '../veri/kayitYaz'
+import { VeriGirisi } from './VeriGirisi'
+import type { Cek, Musteri } from '../alan/tipler'
+
+/** Bu sayıdan az cari varsa arama kutusu gösterilmez -- kısa listede gürültü olur. */
+const ARAMA_ESIGI = 20
+
+const CEK_DURUM_YAZISI: Record<Cek['durum'], string> = {
+  portfoyde: 'Portföyde',
+  tahsil: 'Tahsil edildi',
+  karsiliksiz: 'Karşılıksız',
+}
 
 export function MukellefDetay() {
   const { id } = useParams()
-  const { veri, hata, yukleniyor } = useMukellef(id)
+  const { veri, hata, yukleniyor, yenile } = useMukellef(id)
 
   if (yukleniyor) {
     return (
@@ -40,10 +53,25 @@ export function MukellefDetay() {
     )
   }
 
-  return <DetayIcerik musteri={veri} />
+  return <DetayIcerik musteri={veri} yenile={yenile} />
 }
 
-function DetayIcerik({ musteri }: { musteri: Musteri }) {
+function DetayIcerik({ musteri, yenile }: { musteri: Musteri; yenile: () => void }) {
+  // Demo verisi salt okunur: örnek set tarayıcıda duruyor, yazılacak veritabanı satırı yok.
+  const duzenlenebilir = !demoModuMu()
+  const [arama, setArama] = useState('')
+  const [islemHatasi, setIslemHatasi] = useState<string | null>(null)
+
+  async function islem(is: () => Promise<void>) {
+    setIslemHatasi(null)
+    try {
+      await is()
+      yenile()
+    } catch (e) {
+      setIslemHatasi((e as Error).message)
+    }
+  }
+
   const tahmin = nakitTahmini(musteri)
   const sikisma = sikismaUyarisi(tahmin)
 
@@ -66,6 +94,13 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
     })
     .sort((a, b) => b.skor - a.skor)
 
+  const aramaAcik = cariler.length >= ARAMA_ESIGI
+  const aranan = arama.trim().toLocaleLowerCase('tr')
+  const gorunenCariler =
+    aramaAcik && aranan ? cariler.filter((c) => c.cari.unvan.toLocaleLowerCase('tr').includes(aranan)) : cariler
+
+  const cekler = [...musteri.cekler].sort((a, b) => a.vadeTarihi.localeCompare(b.vadeTarihi))
+
   const acikFaturalar = musteri.faturalar
     .filter((f) => f.tahsilTarihi === null)
     .sort((a, b) => a.vadeTarihi.localeCompare(b.vadeTarihi))
@@ -80,6 +115,12 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
         <h1 className="text-xl font-semibold text-slate-900">{musteri.unvan}</h1>
         <p className="mt-1 text-sm text-slate-600">{musteri.sektor}</p>
       </header>
+
+      {duzenlenebilir && <VeriGirisi mukellefId={musteri.id} cariler={musteri.cariler} kaydedildi={yenile} />}
+
+      {islemHatasi && (
+        <p className="mb-6 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{islemHatasi}</p>
+      )}
 
       {sikisma && (
         <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -151,9 +192,24 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-sm font-semibold text-slate-900">Önce kimi aramalı</h2>
             <p className="mt-0.5 text-xs text-slate-500">Risk skoruna göre sıralı</p>
+            {aramaAcik && (
+              <input
+                type="search"
+                value={arama}
+                onChange={(e) => setArama(e.target.value)}
+                placeholder="Cari ara…"
+                aria-label="Cari ara"
+                className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              />
+            )}
           </div>
+          {gorunenCariler.length === 0 && (
+            <p className="px-5 py-8 text-center text-sm text-slate-500">
+              {cariler.length === 0 ? 'Henüz cari eklenmedi.' : 'Aramayla eşleşen cari yok.'}
+            </p>
+          )}
           <ul className="divide-y divide-slate-100">
-            {cariler.map(({ cari, sinyaller, sinif }) => (
+            {gorunenCariler.map(({ cari, sinyaller, sinif }) => (
               <li key={cari.id} className="px-5 py-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -183,13 +239,17 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
             <h2 className="text-sm font-semibold text-slate-900">Açık faturalar</h2>
             <p className="mt-0.5 text-xs text-slate-500">Vadeye göre sıralı</p>
           </div>
-          <div className="overflow-x-auto">
+          {acikFaturalar.length === 0 && (
+            <p className="px-5 py-8 text-center text-sm text-slate-500">Açık fatura yok.</p>
+          )}
+          <div className={acikFaturalar.length === 0 ? 'hidden' : 'overflow-x-auto'}>
             <table className="w-full text-sm">
               <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
                   <th className="sutun-basligi">Cari</th>
                   <th className="sutun-basligi">Vade</th>
                   <th className="sutun-basligi text-right">Tutar</th>
+                  {duzenlenebilir && <th className="sutun-basligi" />}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -212,6 +272,17 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
                       <td className="px-4 py-3 text-right tabular-nums text-slate-900">
                         {tl(fatura.tutar)}
                       </td>
+                      {duzenlenebilir && (
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => islem(() => faturaTahsilEt(fatura.id, bugunIso()))}
+                            className="whitespace-nowrap text-xs font-medium text-teal-700 hover:underline"
+                          >
+                            Tahsil edildi
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   )
                 })}
@@ -220,6 +291,58 @@ function DetayIcerik({ musteri }: { musteri: Musteri }) {
           </div>
         </Kart>
       </div>
+
+      {cekler.length > 0 && (
+        <Kart className="mt-6 overflow-hidden">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-sm font-semibold text-slate-900">Çekler</h2>
+            <p className="mt-0.5 text-xs text-slate-500">Vadeye göre sıralı</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50">
+                <tr>
+                  <th className="sutun-basligi">Cari</th>
+                  <th className="sutun-basligi">Vade</th>
+                  <th className="sutun-basligi text-right">Tutar</th>
+                  <th className="sutun-basligi">Durum</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {cekler.map((cek) => (
+                  <tr key={cek.id}>
+                    <td className="px-4 py-3 text-slate-700">
+                      {musteri.cariler.find((c) => c.id === cek.cariId)?.unvan ?? '—'}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">{tarih(cek.vadeTarihi)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-900">{tl(cek.tutar)}</td>
+                    <td className="px-4 py-3">
+                      {duzenlenebilir ? (
+                        <select
+                          aria-label="Çek durumu"
+                          value={cek.durum}
+                          onChange={(e) => islem(() => cekDurumGuncelle(cek.id, e.target.value as Cek['durum']))}
+                          className={`rounded-md border border-slate-300 bg-white px-2 py-1 text-xs ${cek.durum === 'karsiliksiz' ? 'font-medium text-red-600' : 'text-slate-700'}`}
+                        >
+                          {Object.entries(CEK_DURUM_YAZISI).map(([deger, yazi]) => (
+                            <option key={deger} value={deger}>
+                              {yazi}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className={cek.durum === 'karsiliksiz' ? 'font-medium text-red-600' : 'text-slate-700'}>
+                          {CEK_DURUM_YAZISI[cek.durum]}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Kart>
+      )}
     </div>
   )
 }
