@@ -11,11 +11,15 @@ Mali müşavirin portföy paneli. Her mükellef için cari bazında alacak risk 
 | Ne | Adres | Altyapı | Deploy |
 |---|---|---|---|
 | Ana sayfa | https://cashly.fit | Vercel (proje `cashly-fit`) | `landing/` içinde `npx vercel --prod --yes` |
-| Panel | https://cashly-panel.akordo-labs.workers.dev | Cloudflare Workers, statik | `app/` içinde `npm run deploy` |
+| Panel | https://app.cashly.fit | Cloudflare Workers, statik | `app/` içinde `npm run deploy` |
 | Veritabanı + Auth | Supabase projesi `joseylsmqifqmqgdaikx` | | migration'lar `supabase/migrations` |
 
-- Cloudflare hesabının workers.dev alt alan adı `akordo-labs`.
-- cashly.fit DNS'i hâlâ registrar'da (`registrar-servers.com`). `app.cashly.fit` için domain'in Cloudflare'e zone olarak eklenmesi ve nameserver değişimi gerekiyor. Yapılırken DNS kayıtları taşınmazsa ana sayfa kesilir.
+- Cloudflare: her şey **Gmail ile girilen hesapta** (`seasonfact.com` ile aynı hesap). `cashly.fit` zone'u orada, DNS Cloudflare'de (nameserver `arushi` / `brady`), kayıt Namecheap'te.
+- `seasonfact@protonmail.com` Cloudflare hesabında eski bir `cashly-panel` kopyası duruyor (`cashly-panel.akordo-labs.workers.dev`); kullanılmıyor, silinebilir.
+- Wrangler yanlış hesaba bağlanırsa: tarayıcıda Cloudflare'den çıkıp Google ile gir, sonra `npx wrangler logout` + `npx wrangler login`.
+- A kaydı (ana sayfa, Vercel) bilerek "DNS only".
+- E-posta: `iletisim@cashly.fit` Cloudflare Email Routing ile Gmail'e yönleniyor (eskiden Namecheap yönlendirmesi).
+- SEO: canonical, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`, favicon ve `og.png` eklendi; eski `/musavir` ve `/kobi` sayfaları `noindex`. `www.cashly.fit` Vercel projesine bağlı. Google Search Console kaydı yapılmadı.
 - Yerel önizleme: `.claude/launch.json` içinde `cashly-app` (panel) ve `cashly-landing` (ana sayfa).
 
 ## 2026-12-13'te yapılanlar
@@ -25,22 +29,17 @@ Mali müşavirin portföy paneli. Her mükellef için cari bazında alacak risk 
 - Hata düzeltildi: `BUGUN` 20 Temmuz 2026'ya sabitti, artık yalnızca `?demo=1` modunda sabit.
 - Ana sayfa yeni konumlandırmayla baştan yazıldı (`landing/index.html`, `site.css`, `site.js`). Eski `/musavir` ve `/kobi` sayfaları duruyor ve eski hikâyeyi anlatıyor.
 
-## Yarım kalan iş: Google ile giriş
+## Google ile giriş (2026-12-13'te açıldı)
 
-Canlıda "Google ile devam et" düğmesi `Unsupported provider: provider is not enabled` hatası veriyor. Supabase'de Google sağlayıcısı kapalı. E-posta bağlantısıyla giriş çalışıyor.
-
-Kalan adımlar:
-1. Google Cloud Console → OAuth izin ekranı + "Web application" OAuth istemcisi.
-   Yönlendirme adresi: `https://joseylsmqifqmqgdaikx.supabase.co/auth/v1/callback`
-2. Supabase → Authentication → Providers → Google: aç, Client ID ve Client Secret gir (Secret'ı kullanıcı yapıştırır).
-3. Supabase → Authentication → URL Configuration → Redirect URLs listesinde panel adresi olmalı.
-4. Canlıda dene.
-
-Bu yapılmayacaksa düğme giriş sayfasından gizlenmeli (`app/src/sayfa/Giris.tsx`).
+- Google Cloud projesi `cashly-517619` (AmazenLens projesinden ayrı), OAuth istemcisi "Cashly Supabase".
+- Supabase'de Google sağlayıcısı açık; Site URL ve Redirect URLs panel adresine ayarlandı (`http://localhost:5173` de listede).
+- Canlıda düğme Google hesap seçme ekranına kadar gidiyor. Hesap seçip panele dönüş kullanıcı tarafından denenecek.
+- **İzin ekranı "Testing" modunda:** yalnızca test kullanıcısı olarak eklenen hesaplar girebilir. Müşavirlere açmadan önce Google Auth Platform → Audience → "Publish app".
+- İzin ekranında "joseylsmqifqmqgdaikx.supabase.co'ya devam et" yazıyor ve destek e-postası kişisel Gmail. Düzeltmek için: Supabase özel alan adı (ücretli) ve `iletisim@cashly.fit` için Google Group.
 
 ## Sıradaki işler (öncelik sırasıyla)
 
-1. Google girişini aç ya da düğmeyi gizle.
+1. Google izin ekranını yayına al (Publish app).
 2. **5 mali müşavire demo linki gönder.** Bu bitmeden yeni özellik yazma. İki soru:
    - "Portföyünde kimin sıkışacağını bugün nasıl anlıyorsun?"
    - "Kendi ücretini tahsil etmekte zorlanacağın mükellefi önceden bilsen ne değişir?"
