@@ -46,8 +46,14 @@ export async function mukellefleriGetir(): Promise<Musteri[]> {
   return (data as unknown as MukellefSatiri[]).map(musteriyeCevir)
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function mukellefGetir(id: string): Promise<Musteri | null> {
   if (demoModuMu()) return demoMusteriler.find((m) => m.id === id) ?? null
+
+  // Demo adresi ?demo=1 olmadan açılırsa id "anadolu-mobilya" gibi bir kısa ad olur;
+  // Postgres bunu uuid'e çeviremeyip ham hata döner. Sorguya hiç gitme.
+  if (!UUID.test(id)) return null
 
   const { data, error } = await supabase
     .from('mukellef')
