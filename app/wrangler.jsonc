@@ -7,7 +7,6 @@
     // react-router rotaları (/giris, /mukellef/:id) dosya olarak yok;
     // eşleşmeyen her istek index.html'e düşmeli, yoksa sayfa yenilemede 404 olur.
     "not_found_handling": "single-page-application"
-  }
-  // cashly.fit Cloudflare'de zone olunca aç:
-  // "routes": [{ "pattern": "app.cashly.fit", "custom_domain": true }]
+  },
+  "routes": [{ "pattern": "app.cashly.fit", "custom_domain": true }]
 }
