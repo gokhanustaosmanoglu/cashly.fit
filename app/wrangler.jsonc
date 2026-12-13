@@ -1,0 +1,13 @@
+{
+  // Cashly müşavir paneli — Cloudflare Workers (yalnızca statik dosya, sunucu kodu yok).
+  "name": "cashly-panel",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist/",
+    // react-router rotaları (/giris, /mukellef/:id) dosya olarak yok;
+    // eşleşmeyen her istek index.html'e düşmeli, yoksa sayfa yenilemede 404 olur.
+    "not_found_handling": "single-page-application"
+  }
+  // cashly.fit Cloudflare'de zone olunca aç:
+  // "routes": [{ "pattern": "app.cashly.fit", "custom_domain": true }]
+}
