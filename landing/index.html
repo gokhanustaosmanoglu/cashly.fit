@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cashly — Nakit akışınız kontrol altında</title>
-<meta name="description" content="KOBİ'ler ve mali müşavirler için nakit akışı asistanı. Fatura fotoğrafını WhatsApp'a at, gerisini Cashly halletsin.">
-<link rel="stylesheet" href="style.css">
+<title>Cashly: portföyünüzde önümüzdeki ay kim sıkışacak?</title>
+<meta name="description" content="Mali müşavirler için portföy paneli. Mükelleflerinizin alacak ve çek verisinden 90 günlük kasa seyrini çıkarır, KDV, muhtasar ve SGK günlerini hesaba katar, kimi önce aramanız gerektiğini sıralar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <!-- GA4_KODU_BURAYA -->
 <!-- Meta Pixel -->
 <script>
@@ -25,20 +28,123 @@ src="https://www.facebook.com/tr?id=27444873058513714&ev=PageView&noscript=1"/><
 <!-- End Meta Pixel -->
 </head>
 <body>
-<main class="router">
-  <div class="logo-lg">Cash<span>ly</span></div>
-  <p class="tag">Fatura fotoğrafını WhatsApp ya da Telegram'a gönderin, nakit akışınızı Cashly takip etsin.<br><br><strong>Hangisi sizsiniz?</strong></p>
-  <div class="choices">
-    <a class="choice" href="/musavir">
-      <div class="big">Mali Müşavirim</div>
-      <div class="small">Müşterilerimin belgelerini tek ekrandan yönetmek istiyorum <span class="arrow">→</span></div>
-    </a>
-    <a class="choice" href="/kobi">
-      <div class="big">İşletme Sahibiyim</div>
-      <div class="small">Nakit akışımı takip edip sıkışmadan önce haber almak istiyorum <span class="arrow">→</span></div>
-    </a>
-  </div>
+
+<header class="ust">
+  <a class="marka" href="/" aria-label="Cashly ana sayfa">Cashly</a>
+  <nav class="ust-menu" aria-label="Ana menü">
+    <a href="#nasil">Nasıl hesaplıyor</a>
+    <a href="#fiyat">Fiyat</a>
+    <a href="https://cashly-panel.akordo-labs.workers.dev/">Giriş yap</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-yazi">
+      <h1>Portföyünüzde önümüzdeki ay kim sıkışacak?</h1>
+      <p class="giris">Cashly, mükelleflerinizin alacak ve çek kayıtlarından 90 günlük kasa seyrini çıkarır. KDV, muhtasar ve SGK günlerini hesaba katar. Hangi mükellefi, hangi alacağı için önce aramanız gerektiğini tek listede görürsünüz.</p>
+      <div class="eylemler">
+        <a class="dugme" href="https://cashly-panel.akordo-labs.workers.dev/?demo=1">Örnek portföyü aç</a>
+        <a class="ikincil" href="https://cashly-panel.akordo-labs.workers.dev/">Ücretsiz hesap aç</a>
+      </div>
+      <p class="not">Örnek portföy kayıt istemez. Altı mükellefin verisiyle açılır.</p>
+    </div>
+
+    <div class="triyaj" aria-labelledby="triyaj-baslik">
+      <div class="triyaj-ust">
+        <h2 id="triyaj-baslik">Bugünden 90 gün sonrasına, kasa seyri</h2>
+        <p id="triyaj-aralik"></p>
+      </div>
+      <ol class="triyaj-liste" id="triyaj-liste"></ol>
+      <p class="triyaj-alt">Dikey çizgiler vergi ve maaş günleri. Kırmızı alan kasanın eksiye düştüğü günler. Örnek veridir.</p>
+    </div>
+  </section>
+
+  <!-- SORUN -->
+  <section class="bolum dar">
+    <h2>Bugün bunu mükellef aradığında öğreniyorsunuz</h2>
+    <p>Ayın 26'sında telefon çalıyor: “Muhtasarı ödeyemiyorum, ne yapalım?” O gün yapılacak pek bir şey kalmamıştır. Oysa tablo üç hafta önce belliydi: en büyük cari iki faturayı geciktirmiş, portföydeki çek karşılıksız çıkmış, ay sonunda maaş ve SGK üst üste geliyordu.</p>
+    <p>Bu bilgi zaten defterde duruyor. Eksik olan, kırk mükellefin verisine her hafta tek tek bakacak zaman.</p>
+  </section>
+
+  <!-- NASIL -->
+  <section class="bolum" id="nasil">
+    <h2>Bir mükellefin 90 günü nasıl okunuyor</h2>
+    <p class="bolum-giris">Aşağıdaki grafik örnek bir mobilya imalatçısına ait. Çizgi beklenen kasayı, gölgeli alan iyi ve kötü senaryo arasındaki aralığı gösterir.</p>
+
+    <figure class="okuma">
+      <div class="okuma-grafik" id="okuma-grafik" role="img" aria-label="Örnek mükellefin 90 günlük kasa tahmini: vergi günlerinde basamak basamak düşüyor ve eksiye geçiyor."></div>
+      <div class="takvim" id="takvim" aria-hidden="true"></div>
+      <figcaption id="okuma-ozet"></figcaption>
+    </figure>
+
+    <div class="uc">
+      <div>
+        <h3>Vergi günleri tahminin içinde</h3>
+        <p>Kasa düz bir çizgide erimez; maaş, muhtasar, KDV ve SGK günlerinde basamak basamak düşer. Cashly bu günleri takvime kendisi yerleştirir, siz yalnızca tutarı girersiniz.</p>
+      </div>
+      <div>
+        <h3>Her cari için risk skoru</h3>
+        <p>Kaç gün gecikti, gecikmiş tutar ne kadar, geçmişte nasıl ödedi, karşılıksız çeki var mı. Skorun yanında gerekçesi de yazar: “56 gündür açık, geçmişte de ortalama 47 gün geç ödüyor.”</p>
+      </div>
+      <div>
+        <h3>Tek rakam değil, aralık</h3>
+        <p>Alt sınır riskli carilerin hiç ödemediği, üst sınır hepsinin ödediği durumdur. Mükellefinize “şu gün şu kadar” demek yerine “en kötü ihtimalle şuraya düşersiniz” diyebilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- YANINDA -->
+  <section class="bolum dar">
+    <h2>Muhasebe programınızın yerine geçmez</h2>
+    <p>Luca, Zirve, Logo ya da kullandığınız evrak aracı olanı kaydeder. Cashly önünüzdeki 90 güne bakar. Beyannameyi yine kendi programınızdan verirsiniz; burada yalnızca “kime, ne zaman haber vermeliyim” sorusunun cevabı durur.</p>
+    <ul class="sinirlar">
+      <li>Banka şifresi, e-Devlet ya da GİB bağlantısı istemez. Veriyi siz girersiniz.</li>
+      <li>Ödeme almaz, kredi vermez, beyanname göndermez.</li>
+      <li>Her müşavir yalnızca kendi mükelleflerini görür. Ayrım ekranda değil, veritabanında yapılır.</li>
+      <li>Kayıt silinmez, arşivlenir. Geçen yılın alacağını sorduklarında cevap yerindedir.</li>
+    </ul>
+    <p class="kucuk">Şu an cari, fatura ve çek elle giriliyor. Excel'den toplu aktarma üzerinde çalışıyoruz.</p>
+  </section>
+
+  <!-- FİYAT -->
+  <section class="bolum" id="fiyat">
+    <h2>Fiyat mükellef sayınıza göre</h2>
+    <p class="bolum-giris">İlk ay ücretsiz. Kart bilgisi istemeden başlar, istediğiniz gün bırakırsınız.</p>
+    <table class="fiyat">
+      <thead>
+        <tr><th scope="col">Portföy</th><th scope="col">Aylık</th><th scope="col">Mükellef başına</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">15 mükellefe kadar</th><td>990 TL</td><td>66 TL</td></tr>
+        <tr><th scope="row">50 mükellefe kadar</th><td>2.490 TL</td><td>50 TL</td></tr>
+        <tr><th scope="row">150 mükellefe kadar</th><td>4.990 TL</td><td>33 TL</td></tr>
+        <tr><th scope="row">Daha büyük bürolar</th><td colspan="2"><a href="mailto:iletisim@cashly.fit">Yazın, konuşalım</a></td></tr>
+      </tbody>
+    </table>
+    <p class="kucuk">Fiyatlara KDV dahil değildir. Pilot dönemi fiyatlarıdır.</p>
+  </section>
+
+  <!-- KAPANIŞ -->
+  <section class="kapanis">
+    <h2>Önce örnek portföye bakın</h2>
+    <p>Altı mükellef, gerçekçi alacak ve çek verisi. Hangisinin neden kırmızı olduğunu iki dakikada görürsünüz.</p>
+    <div class="eylemler">
+      <a class="dugme acik" href="https://cashly-panel.akordo-labs.workers.dev/?demo=1">Örnek portföyü aç</a>
+      <a class="ikincil acik" href="https://cashly-panel.akordo-labs.workers.dev/">Ücretsiz hesap aç</a>
+    </div>
+  </section>
+
 </main>
-<p class="mini-legal"><a href="/gizlilik">Gizlilik &amp; Aydınlatma Metni</a></p>
+
+<footer class="alt">
+  <span class="marka">Cashly</span>
+  <p>Bu sayfa bilgilendirme amaçlıdır; vergi ya da yatırım tavsiyesi içermez.</p>
+  <a href="/gizlilik">Gizlilik ve aydınlatma metni</a>
+</footer>
+
+<script src="site.js"></script>
 </body>
 </html>
